@@ -15,9 +15,12 @@ from pathlib import Path
 from vozata.diarization.runtime import SpeakerRuntime
 
 PYTHON = "3.13"
-TORCH = ("torch==2.11.0", "torchaudio==2.11.0")
-PYANNOTE = ("pyannote.audio==4.0.7", "torchcodec==0.17.0")
-CUDA_INDEX = "https://download.pytorch.org/whl/cu128"
+# torch 2.14.1 for PYSEC-2025-194; on Windows / Python 3.13 it is on the cu130 index, not cu128.
+# CUDA 13 needs an NVIDIA driver >= 580; with an older one DIARIZATION_DEVICE=auto uses the CPU.
+# torchaudio stops at 2.11 and torchcodec 0.17 accepts torch >= 2.11.
+TORCH = ("torch==2.14.1", "torchaudio==2.11.0")
+PYANNOTE = ("pyannote.audio==4.2.0", "torchcodec==0.17.0")
+CUDA_INDEX = "https://download.pytorch.org/whl/cu130"
 CPU_INDEX = "https://download.pytorch.org/whl/cpu"
 # Runs in the new environment: the marker is written only when both packages import.
 CHECK = (
