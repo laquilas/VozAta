@@ -49,7 +49,9 @@ to build (PyInstaller ran out of memory collecting torch) and to ship.
 - The runtime is the same for VozAta and VozAta Worker on a PC (both run
   `engine\vozata-engine.exe`).
 - The pinned versions match the development environment of the reference machine
-  (torch 2.11.0, torchaudio 2.11.0, torchcodec 0.17.0, pyannote.audio 4.0.7).
+  (torch 2.11.0, torchaudio 2.11.0, torchcodec 0.17.0, pyannote.audio 4.0.7). Since 2026-12-05:
+  torch 2.14.1 from the cu130 index (PYSEC-2025-194; cu128 has no newer Windows wheel),
+  pyannote.audio 4.2.0. A PC whose runtime is already ready keeps the one it has.
 - `uv`'s cache goes inside the runtime folder and is deleted after a successful install.
 
 ## Acceptance criteria

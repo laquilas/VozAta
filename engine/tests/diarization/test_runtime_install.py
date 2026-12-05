@@ -55,12 +55,12 @@ def test_a_fresh_install_runs_every_step_and_marks_the_runtime_ready(tmp_path: P
             "install",
             "--python",
             python,
-            "torch==2.11.0",
+            "torch==2.14.1",
             "torchaudio==2.11.0",
             "--index-url",
             CUDA_INDEX,
         ],
-        [uv, "pip", "install", "--python", python, "pyannote.audio==4.0.7", "torchcodec==0.17.0"],
+        [uv, "pip", "install", "--python", python, "pyannote.audio==4.2.0", "torchcodec==0.17.0"],
         [python, "-c", run.calls[3][0][2], str(runtime.marker)],
     ]
     assert said == ["start", "step_python", "step_torch", "step_pyannote", "step_check", "done"]
@@ -126,3 +126,8 @@ def test_a_broken_runtime_is_built_again(tmp_path: Path) -> None:
     assert ok and runtime.is_ready()
     assert removed[0] == runtime.venv
     assert run.calls[1][0][1] == "venv"
+
+
+def test_the_cuda_index_carries_the_pinned_torch() -> None:
+    # torch 2.13+ (PYSEC-2025-194) is not on the cu128 index for Windows / Python 3.13 (2026-12-05).
+    assert CUDA_INDEX == "https://download.pytorch.org/whl/cu130"

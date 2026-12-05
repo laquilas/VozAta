@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 
 from tests.transcription.contract import check_transcriber_contract
+from vozata.bootstrap import build_localizer
 from vozata.config import Settings, load_settings
 from vozata.domain import AudioChunk, Channel, WhisperDevice
 from vozata.models.cli_progress import cli_downloader
@@ -45,7 +46,7 @@ def _settings(**overrides: object) -> Settings:
 
 
 def _transcriber(settings: Settings) -> FasterWhisperTranscriber:
-    return FasterWhisperTranscriber(settings, cli_downloader(settings))
+    return FasterWhisperTranscriber(settings, cli_downloader(settings, build_localizer(settings)))
 
 
 def _words(text: str) -> list[str]:
