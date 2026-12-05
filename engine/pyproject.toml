@@ -19,7 +19,7 @@ dependencies = [
     "fastapi",
     "uvicorn[standard]",
     "python-docx",
-    "fpdf2",
+    "fpdf2>=2.9",
     "Send2Trash",  # deleted file-backend sessions go to the Recycle Bin (phase 36)
     # Model downloads with progress (phase 42): relies on 2.x snapshot_download (two byte bars
     # fed through tqdm_class, IncompleteSnapshotError in the cache check).
@@ -27,10 +27,12 @@ dependencies = [
     "anthropic>=2.2,<3",  # Claude as the language model (phase 53), the official SDK
     "pycaw; sys_platform == 'win32'",  # which apps use the audio devices (phase 54)
     # Security floors for transitive dependencies the ones above already install (pip-audit,
-    # 2026-12-05): huggingface_hub -> filelock, httpx -> certifi, fastapi / anthropic -> otel.
+    # 2026-12-05): huggingface_hub -> filelock, httpx -> certifi, fastapi / anthropic -> otel,
+    # fpdf2 -> pillow.
     "filelock>=4.2.1",
     "certifi>=2026.10.18",
     "opentelemetry-api>=1.45.2",
+    "pillow>=13",
 ]
 
 [project.optional-dependencies]
