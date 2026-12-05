@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=84.1"]  # 84.1 fixes the 2026 advisories
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -26,11 +26,16 @@ dependencies = [
     "huggingface_hub>=2.2,<3",
     "anthropic>=2.2,<3",  # Claude as the language model (phase 53), the official SDK
     "pycaw; sys_platform == 'win32'",  # which apps use the audio devices (phase 54)
+    # Security floors for transitive dependencies the ones above already install (pip-audit,
+    # 2026-12-05): huggingface_hub -> filelock, httpx -> certifi, fastapi / anthropic -> otel.
+    "filelock>=4.2.1",
+    "certifi>=2026.10.18",
+    "opentelemetry-api>=1.45.2",
 ]
 
 [project.optional-dependencies]
 cuda = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"]
-dev = ["pytest", "pytest-cov", "ruff", "pypdf"]
+dev = ["pytest", "pytest-cov", "ruff", "pypdf>=6.21.4"]
 # Speaker identification (phase 14). For CUDA, install the CUDA build of torch first:
 #   pip install torch --index-url https://download.pytorch.org/whl/cu128
 diarization = ["pyannote.audio>=4", "torch"]
