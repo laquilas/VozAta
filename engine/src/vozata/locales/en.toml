@@ -252,6 +252,9 @@ status_ready = "Speaker identification is installed in {folder}."
 status_missing = "Speaker identification is not installed on this PC (vozata-engine speakers install)."
 development = "In development, speaker identification uses the virtualenv: pip install -e \"engine[diarization]\"."
 removed = "Removed {folder}."
+outdated = "Speaker identification needs an update (revision {old} to {new}): the new version is downloaded beside the current one, which keeps working until it is ready."
+not_needed = "Speaker identification needs no update."
+status_outdated = "Speaker identification is installed in {folder}, but an update is available (vozata-engine speakers install)."
 
 [cli.cuda]
 start = "Downloading GPU support (NVIDIA CUDA libraries, about 1.2 GB) into {folder}."
@@ -285,6 +288,7 @@ worker_json = "with --check: print the version, the address and the tasks as JSO
 speakers = "download, check or remove speaker identification on this PC (pyannote, about 3 GB)"
 speakers_action = "install | status | remove"
 speakers_json = "with status: print it as JSON"
+speakers_if_outdated = "with install: only update a runtime built with older versions"
 cuda = "download, check or remove GPU support (the NVIDIA CUDA libraries, about 1.2 GB) on this PC"
 cuda_action = "install | status | remove"
 cuda_json = "with status: print it as JSON"

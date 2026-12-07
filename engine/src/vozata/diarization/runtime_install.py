@@ -8,6 +8,8 @@ environment of the reference machine.
 
 from __future__ import annotations
 
+import json
+import os
 import shutil
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -15,6 +17,10 @@ from pathlib import Path
 from vozata.diarization.runtime import SpeakerRuntime
 
 PYTHON = "3.13"
+# Bump whenever TORCH / PYANNOTE change (phase 68): a runtime with an older revision is offered
+# the update. 1 = torch 2.11 / pyannote.audio 4.0.7 (every runtime built before the revision).
+REVISION = 2
+STAGED_MARKER = "ready.new.json"  # the check writes here; renamed to ready.json at the end
 # torch 2.14.1 for PYSEC-2025-194; on Windows / Python 3.13 it is on the cu130 index, not cu128.
 # CUDA 13 needs an NVIDIA driver >= 580; with an older one DIARIZATION_DEVICE=auto uses the CPU.
 # torchaudio stops at 2.11 and torchcodec 0.17 accepts torch >= 2.11.
@@ -41,35 +47,69 @@ def install(
     run: Runner,
     say: Say,
     remove_tree: Callable[[Path], None] = lambda path: shutil.rmtree(path, ignore_errors=True),
+    if_outdated: bool = False,
 ) -> bool:
-    """Build the runtime, or keep it when it is ready and still imports. False when a step
-    failed (it was said which); a later run starts that environment over."""
+    """Build the runtime, or keep it when it is ready, current and still imports. False when a
+    step failed (it was said which). An outdated runtime (phase 68) is rebuilt in a new folder
+    beside it and replaced only once the new one passes the check, so a failed update keeps
+    the old one working. `if_outdated` touches nothing unless the runtime is outdated."""
+    outdated = runtime.is_outdated(REVISION)
+    if if_outdated and not outdated:
+        say("not_needed")
+        return True
     env = _uv_env(runtime)
-    python = str(runtime.python)
-    if runtime.is_ready() and run([python, "-c", "import torch, pyannote.audio"], env) == 0:
+    if (
+        not outdated
+        and runtime.is_ready()
+        and run([str(runtime.python), "-c", "import torch, pyannote.audio"], env) == 0
+    ):
         say("already_ready", folder=runtime.root)
         return True
-    runtime.marker.unlink(missing_ok=True)
-    if runtime.venv.exists():
-        remove_tree(runtime.venv)
+    target = runtime.root / f"venv-{REVISION}"
+    if outdated:
+        say("outdated", old=runtime.revision(), new=REVISION)
+    if target.exists():  # a failed attempt, or the broken environment itself
+        remove_tree(target)
+    if not outdated:  # missing or broken: nothing worth keeping
+        runtime.marker.unlink(missing_ok=True)
+    staged = runtime.root / STAGED_MARKER
+    python = str(target / "Scripts" / "python.exe")
     index = CUDA_INDEX if cuda else CPU_INDEX
     uv = str(runtime.uv)
     steps: list[tuple[str, list[str]]] = [
-        ("step_python", [uv, "venv", "--python", PYTHON, str(runtime.venv)]),
+        ("step_python", [uv, "venv", "--python", PYTHON, str(target)]),
         ("step_torch", [uv, "pip", "install", "--python", python, *TORCH, "--index-url", index]),
         ("step_pyannote", [uv, "pip", "install", "--python", python, *PYANNOTE]),
-        ("step_check", [python, "-c", CHECK, str(runtime.marker)]),
+        ("step_check", [python, "-c", CHECK, str(staged)]),
     ]
     say("start", folder=runtime.root, variant="CUDA" if cuda else "CPU")
     for key, argv in steps:
         say(key)
         if run(argv, env) != 0:
-            runtime.marker.unlink(missing_ok=True)
+            staged.unlink(missing_ok=True)
+            remove_tree(target)
             say("failed", step=key)
             return False
+    _switch(runtime, staged, target)
+    for folder in sorted(runtime.root.glob("venv*")):
+        if folder.is_dir() and folder != target:
+            remove_tree(folder)  # best effort: a running child may still hold the old one
     remove_tree(runtime.root / "cache")
     say("done", folder=runtime.root)
     return True
+
+
+def _switch(runtime: SpeakerRuntime, staged: Path, target: Path) -> None:
+    """Point `ready.json` at the new environment in one step (`os.replace`)."""
+    try:
+        details = json.loads(staged.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        details = {}
+    if not isinstance(details, dict):
+        details = {}
+    details.update(revision=REVISION, venv=target.name)
+    staged.write_text(json.dumps(details), encoding="utf-8")
+    os.replace(staged, runtime.marker)
 
 
 def _uv_env(runtime: SpeakerRuntime) -> dict[str, str]:

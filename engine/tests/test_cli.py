@@ -348,6 +348,13 @@ def test_speakers_status_as_json_names_the_runtime_folder(tmp_path: Path) -> Non
     assert json.loads(out)["folder"] == str(tmp_path / "VozAta" / "speakers")
 
 
+def test_speakers_install_accepts_if_outdated(tmp_path: Path) -> None:
+    code, out = _main(["speakers", "install", "--if-outdated"], env={"LOCALAPPDATA": str(tmp_path)})
+
+    assert code == 2  # development: the virtualenv's extra, nothing to update
+    assert "virtualenv" in out
+
+
 def test_cuda_status_as_json_names_the_runtime_folder(tmp_path: Path) -> None:
     code, out = _main(["cuda", "status", "--json"], env={"LOCALAPPDATA": str(tmp_path)})
 

@@ -10,6 +10,7 @@ virtualenv's Python, as before.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -18,6 +19,8 @@ from pathlib import Path
 from vozata.config import ConfigError, Settings
 
 BUNDLE_FOLDER = "speakers"  # next to vozata-engine.exe: uv.exe and vozata.zip
+DEFAULT_VENV = "venv"  # the environment folder of a runtime built before phase 68
+_VENV_NAME = re.compile(r"venv(-\d+)?")
 
 
 @dataclass(frozen=True)
@@ -37,7 +40,12 @@ class SpeakerRuntime:
 
     @property
     def venv(self) -> Path:
-        return self.root / "venv"
+        """The environment in use: `ready.json` names it (phase 68 builds an update beside the
+        old one), else `venv`."""
+        name = self.details().get("venv")
+        if isinstance(name, str) and _VENV_NAME.fullmatch(name):
+            return self.root / name
+        return self.root / DEFAULT_VENV
 
     @property
     def python(self) -> Path:
@@ -66,6 +74,22 @@ class SpeakerRuntime:
         except (OSError, ValueError):
             return {}
         return value if isinstance(value, dict) else {}
+
+    def revision(self) -> int | None:
+        """The pins the runtime was built with (phase 68). A marker from before the revision
+        (it has the torch version) is 1; one with neither is unknown."""
+        details = self.details()
+        value = details.get("revision")
+        if isinstance(value, int) and not isinstance(value, bool):
+            return value
+        return 1 if "torch" in details else None
+
+    def is_outdated(self, current: int) -> bool:
+        """Ready but built with older pins: it still works until the update is ready. Only an
+        older revision counts, so two products of different versions never rebuild each
+        other's runtime."""
+        revision = self.revision()
+        return self.is_ready() and revision is not None and revision < current
 
     def child(self, module: str) -> ChildCommand:
         """How to start `python -m module` for a speaker child process. The packaged engine

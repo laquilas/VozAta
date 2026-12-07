@@ -252,6 +252,9 @@ status_ready = "La identificación de participantes está instalada en {folder}.
 status_missing = "La identificación de participantes no está instalada en este PC (vozata-engine speakers install)."
 development = "En desarrollo, la identificación de participantes usa el virtualenv: pip install -e \"engine[diarization]\"."
 removed = "{folder} eliminada."
+outdated = "La identificación de participantes necesita una actualización (revisión {old} a {new}): la nueva versión se descarga junto a la actual, que sigue funcionando hasta que la nueva esté lista."
+not_needed = "La identificación de participantes no necesita actualización."
+status_outdated = "La identificación de participantes está instalada en {folder}, pero hay una actualización disponible (vozata-engine speakers install)."
 
 [cli.cuda]
 start = "Descargando el soporte de GPU (bibliotecas NVIDIA CUDA, unos 1,2 GB) en {folder}."
@@ -285,6 +288,7 @@ worker_json = "con --check: muestra la versión, la dirección y las tareas en J
 speakers = "descargar, comprobar o eliminar la identificación de participantes en este PC (pyannote, unos 3 GB)"
 speakers_action = "install | status | remove"
 speakers_json = "con status: mostrarlo en JSON"
+speakers_if_outdated = "con install: solo actualizar un entorno hecho con versiones antiguas"
 cuda = "descargar, comprobar o eliminar el soporte de GPU (bibliotecas NVIDIA CUDA, unos 1,2 GB) en este PC"
 cuda_action = "install | status | remove"
 cuda_json = "con status: mostrarlo en JSON"

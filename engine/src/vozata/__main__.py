@@ -100,6 +100,9 @@ def build_parser(localizer: Localizer) -> argparse.ArgumentParser:
     speakers = commands.add_parser("speakers", help=t("cli.help.speakers"))
     speakers.add_argument("action", choices=SPEAKER_ACTIONS, help=t("cli.help.speakers_action"))
     speakers.add_argument("--json", action="store_true", help=t("cli.help.speakers_json"))
+    speakers.add_argument(
+        "--if-outdated", action="store_true", help=t("cli.help.speakers_if_outdated")
+    )
     cuda = commands.add_parser("cuda", help=t("cli.help.cuda"))
     cuda.add_argument("action", choices=CUDA_ACTIONS, help=t("cli.help.cuda_action"))
     cuda.add_argument("--json", action="store_true", help=t("cli.help.cuda_json"))
@@ -177,6 +180,7 @@ def main(
                 localizer,
                 cuda=lambda: bootstrap.query_gpu().available,
                 json_output=args.json,
+                if_outdated=args.if_outdated,
             )
         if args.command == "cuda":
             return run_cuda(
