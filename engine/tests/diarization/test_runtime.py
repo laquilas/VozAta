@@ -85,3 +85,65 @@ def test_runtime_for_reads_the_folder_from_the_settings(tmp_path: Path) -> None:
     runtime = runtime_for(Settings(speakers_runtime_dir=tmp_path), tmp_path / "b")
 
     assert runtime == SpeakerRuntime(tmp_path, tmp_path / "b")
+
+
+@pytest.mark.parametrize(
+    ("marker", "revision"),
+    [
+        ('{"torch": "2.11.0+cu128", "pyannote": "4.0.7"}', 1),  # built before phase 68
+        ('{"torch": "2.14.1+cu130", "revision": 2, "venv": "venv-2"}', 2),
+        ("{}", None),  # the packaging test scripts' fake runtime
+        ('{"revision": true}', None),
+        ("not json", None),
+    ],
+)
+def test_the_revision_comes_from_the_marker(tmp_path: Path, marker: str, revision: int) -> None:
+    _ready(tmp_path, marker)
+
+    assert SpeakerRuntime(tmp_path, tmp_path).revision() == revision
+
+
+@pytest.mark.parametrize(
+    ("marker", "outdated"),
+    [
+        ('{"torch": "2.11.0+cu128"}', True),
+        ('{"torch": "2.14.1", "revision": 2}', False),
+        ('{"torch": "9", "revision": 3}', False),  # a newer product's runtime is kept
+        ("{}", False),
+    ],
+)
+def test_outdated_means_ready_with_an_older_revision(
+    tmp_path: Path, marker: str, outdated: bool
+) -> None:
+    _ready(tmp_path, marker)
+
+    assert SpeakerRuntime(tmp_path, tmp_path).is_outdated(2) is outdated
+
+
+def test_a_missing_runtime_is_not_outdated(tmp_path: Path) -> None:
+    assert SpeakerRuntime(tmp_path, tmp_path).is_outdated(2) is False
+
+
+def test_an_outdated_runtime_is_still_ready(tmp_path: Path) -> None:
+    _ready(tmp_path)
+
+    runtime = SpeakerRuntime(tmp_path, tmp_path)
+
+    assert runtime.is_outdated(2) and runtime.is_ready()
+
+
+@pytest.mark.parametrize(
+    ("marker", "folder"),
+    [
+        ('{"venv": "venv-2"}', "venv-2"),
+        ("{}", "venv"),
+        ('{"venv": "../elsewhere"}', "venv"),
+        ('{"venv": 3}', "venv"),
+    ],
+)
+def test_the_environment_folder_comes_from_the_marker(
+    tmp_path: Path, marker: str, folder: str
+) -> None:
+    (tmp_path / "ready.json").write_text(marker, encoding="utf-8")
+
+    assert SpeakerRuntime(tmp_path, tmp_path).venv == tmp_path / folder

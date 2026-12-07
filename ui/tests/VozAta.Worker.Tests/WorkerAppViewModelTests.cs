@@ -99,6 +99,53 @@ public sealed class WorkerAppViewModelTests
     }
 
     [Fact]
+    public async Task An_outdated_speaker_runtime_is_offered_with_an_update_button()
+    {
+        _status.Answer = Status with { Tasks = [new WorkerTaskStatus("speakers", true, null, Outdated: true)] };
+        var app = Create();
+        app.StartCommand.Execute(null);
+
+        await app.RefreshAsync();
+
+        Assert.Equal([new WorkerTaskRow(_texts["WorkerTask_speakers"], true, _texts["WorkerTaskOfferedUpdate"])], app.Tasks);
+        Assert.True(app.CanDownloadSpeakers);
+        Assert.True(app.IsSpeakersUpdate);
+        Assert.Equal(_texts["WorkerSpeakersUpdate"], app.SpeakersAction);
+        Assert.Equal(_texts["WorkerSpeakersUpdateHelp"], app.SpeakersHelp);
+        Assert.True(app.DownloadSpeakersCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Updating_the_speaker_runtime_restarts_the_worker()
+    {
+        _status.Answer = Status with { Tasks = [new WorkerTaskStatus("speakers", true, null, Outdated: true)] };
+        var app = Create();
+        app.StartCommand.Execute(null);
+        await app.RefreshAsync();
+
+        await app.DownloadSpeakersCommand.ExecuteAsync(null);
+
+        Assert.Equal(_texts["WorkerSpeakersUpdated"], app.Message);
+        Assert.Equal((1, WorkerState.Starting), (_process.Stops, app.State));
+        Assert.False(app.CanDownloadSpeakers);
+        Assert.False(app.IsSpeakersUpdate);
+    }
+
+    [Fact]
+    public async Task A_missing_speaker_runtime_shows_the_download_texts()
+    {
+        _status.Answer = Status with { Tasks = [new WorkerTaskStatus("speakers", false, "missing_extra")] };
+        var app = Create();
+        app.StartCommand.Execute(null);
+
+        await app.RefreshAsync();
+
+        Assert.False(app.IsSpeakersUpdate);
+        Assert.Equal(_texts["WorkerSpeakersDownload"], app.SpeakersAction);
+        Assert.Equal(_texts["WorkerSpeakersDownloadHelp"], app.SpeakersHelp);
+    }
+
+    [Fact]
     public async Task A_failed_download_names_its_log_and_keeps_the_worker()
     {
         _status.Answer = Status with { Tasks = [new WorkerTaskStatus("speakers", false, "missing_extra")] };

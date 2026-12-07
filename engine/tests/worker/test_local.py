@@ -83,9 +83,9 @@ def test_the_local_status_shows_what_the_worker_app_needs() -> None:
         "gpu": {"available": True, "name": "RTX 4070", "vram_total_mb": 12282},
         "models": [],
         "tasks": [
-            {"name": "speech", "available": True, "reason": None},
-            {"name": "speakers", "available": False, "reason": None},
-            {"name": "translation", "available": False, "reason": None},
+            {"name": "speech", "available": True, "reason": None, "outdated": False},
+            {"name": "speakers", "available": False, "reason": None, "outdated": False},
+            {"name": "translation", "available": False, "reason": None, "outdated": False},
         ],
     }
 
@@ -109,6 +109,7 @@ def test_the_local_status_says_why_a_task_is_missing() -> None:
         "name": "speakers",
         "available": False,
         "reason": "missing_hf_token",
+        "outdated": False,
     }
 
 

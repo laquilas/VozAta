@@ -117,6 +117,7 @@ branch and is **not** in `main` yet: never delete the branch) · **done** (merge
 | 65 | [Record every audio device, choose the sources automatically](phases/65-all-sources.md) | 61, 63 | done |
 | 66 | [Sources kept per meeting; change the selection after the meeting](phases/66-sources-after-meeting.md) | 65 | done |
 | 67 | [Installer maintenance: Update, Reinstall, Remove](phases/67-installer-maintenance.md) | 13, 57, 58 | done |
+| 68 | [Update the speaker runtime when its pins change](phases/68-speakers-runtime-update.md) | 56, 67 | done |
 
 **Order chosen by the user (2026-10-22)**: finish 44, then 47, 48, 49, 50, then 45 and 46.
 
@@ -156,7 +157,8 @@ branch and is **not** in `main` yet: never delete the branch) · **done** (merge
   marked when the engine is not ready.
 - **M13 — Every device, safe updates** (65–67): every microphone and output recorded at once,
   the sources with speech chosen automatically (changeable during and after the meeting); an
-  installer that updates, reinstalls or removes, keeping the data unless asked.
+  installer that updates, reinstalls or removes, keeping the data unless asked; an outdated
+  speaker runtime updated beside the one in use (68).
 
 ## Dependency graph
 
@@ -269,6 +271,8 @@ graph LR
   P13 --> P67[67 Installer maintenance]
   P57 --> P67
   P58 --> P67
+  P56 --> P68[68 Speaker runtime update]
+  P67 --> P68
 ```
 
 ## Backlog (not scheduled)

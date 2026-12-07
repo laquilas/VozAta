@@ -10,6 +10,7 @@ from tests.fakes import FakeLocalizer
 from vozata.cli.console import ConsoleObserver
 from vozata.cli.speakers import run_process, run_speakers
 from vozata.diarization.runtime import SpeakerRuntime
+from vozata.diarization.runtime_install import REVISION
 from vozata.labels import SpeakerLabeler
 
 
@@ -18,6 +19,7 @@ def _speakers(
     runtime: SpeakerRuntime,
     *,
     json_output: bool = False,
+    if_outdated: bool = False,
     fail: bool = False,
     removed: list[Path] | None = None,
 ) -> tuple[int, list[str], list[list[str]]]:
@@ -28,8 +30,9 @@ def _speakers(
     def run(argv: list[str], env: Mapping[str, str]) -> int:
         calls.append(argv)
         if argv[1] == "venv":
-            runtime.python.parent.mkdir(parents=True, exist_ok=True)
-            runtime.python.write_bytes(b"")
+            python = Path(argv[-1]) / "Scripts" / "python.exe"
+            python.parent.mkdir(parents=True, exist_ok=True)
+            python.write_bytes(b"")
         if argv[1] == "-c" and len(argv) == 4:
             Path(argv[3]).write_text('{"torch": "2.11.0+cu128"}', encoding="utf-8")
         return 1 if fail else 0
@@ -42,6 +45,7 @@ def _speakers(
         cuda=lambda: True,
         run=run,
         json_output=json_output,
+        if_outdated=if_outdated,
         remove_tree=(removed if removed is not None else []).append,
     )
     return code, out.getvalue().splitlines(), calls
@@ -96,7 +100,45 @@ def test_status_as_json_carries_the_marker(tmp_path: Path) -> None:
         "ready": True,
         "folder": str(runtime.root),
         "torch": "2.11.0+cu128",
+        "revision": REVISION,
+        "venv": f"venv-{REVISION}",
+        "outdated": False,
     }
+
+
+def _old(runtime: SpeakerRuntime) -> None:
+    python = runtime.root / "venv" / "Scripts" / "python.exe"
+    python.parent.mkdir(parents=True)
+    python.write_bytes(b"")
+    runtime.marker.write_text('{"torch": "2.11.0+cu128"}', encoding="utf-8")
+
+
+def test_status_says_when_an_update_is_available(tmp_path: Path) -> None:
+    runtime = _packaged(tmp_path)
+    _old(runtime)
+
+    assert _speakers("status", runtime)[1] == [
+        f"cli.speakers.status_outdated(folder={runtime.root})"
+    ]
+    body = json.loads(_speakers("status", runtime, json_output=True)[1][0])
+    assert body["outdated"] is True and body["revision"] == 1
+
+
+def test_install_if_outdated_skips_a_missing_runtime(tmp_path: Path) -> None:
+    code, lines, calls = _speakers("install", _packaged(tmp_path), if_outdated=True)
+
+    assert (code, lines, calls) == (0, ["cli.speakers.not_needed"], [])
+
+
+def test_install_if_outdated_updates_an_old_runtime(tmp_path: Path) -> None:
+    runtime = _packaged(tmp_path)
+    _old(runtime)
+
+    code, lines, _ = _speakers("install", runtime, if_outdated=True)
+
+    assert code == 0
+    assert lines[0] == f"cli.speakers.outdated(new={REVISION},old=1)"
+    assert not runtime.is_outdated(REVISION)
 
 
 def test_remove_deletes_the_runtime_folder(tmp_path: Path) -> None:

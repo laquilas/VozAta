@@ -44,6 +44,9 @@ es.MaintenanceDeleteConfirm=Esto borra para siempre todas las reuniones, grabaci
 es.MaintenanceRemoved=%1 se ha quitado.
 es.MaintenanceRemoveFailed=No se pudo iniciar el desinstalador: %1
 es.DowngradeQuestion=Hay instalada una versión más nueva de %1 (%2). ¿Instalar igualmente la versión anterior %3? Tus datos se conservan.
+en.SpeakersOtherOlder=%1 %2 is also installed on this PC. If speaker identification was just updated, update %1 to version %3 too: until then it does not find speaker identification.
+ptbr.SpeakersOtherOlder=O %1 %2 também está instalado neste PC. Se a identificação de participantes acabou de ser atualizada, atualize o %1 para a versão %3 também: até lá ele não encontra a identificação de participantes.
+es.SpeakersOtherOlder=%1 %2 también está instalado en este PC. Si la identificación de participantes se acaba de actualizar, actualiza %1 a la versión %3 también: hasta entonces no encuentra la identificación de participantes.
 es.UninstallDeleteData=¿Borrar también tus datos de %1 (reuniones, grabaciones, ajustes y componentes descargados)?%n%nElige No para conservarlos para una próxima instalación.
 
 [Code]
@@ -210,6 +213,26 @@ begin
   begin
     DelTree(ExpandConstant('{app}\engine'), True, True, True);
     DelTree(ExpandConstant('{app}\recorder'), True, True, True);
+  end;
+end;
+
+{ phase 68: an updated speaker runtime lives in venv-<revision>; a product older than the one being
+  installed only looks for venv and loses speaker identification until it is updated too }
+<event('CurStepChanged')>
+procedure SpeakersOtherOlderCurStepChanged(CurStep: TSetupStep);
+var
+  Key, OtherName, OtherVersion: String;
+begin
+  if (CurStep <> ssPostInstall) or WizardSilent or not WizardIsTaskSelected('speakersupdate') then
+    Exit;
+  Key := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#OtherAppId}_is1';
+  if RegQueryStringValue(HKCU, Key, 'DisplayVersion', OtherVersion)
+    and (CompareVersions(OtherVersion, '{#AppVersion}') < 0) then
+  begin
+    if not RegQueryStringValue(HKCU, Key, 'DisplayName', OtherName) then
+      OtherName := '?';
+    MsgBox(FmtMessage(CustomMessage('SpeakersOtherOlder'), [OtherName, OtherVersion, '{#AppVersion}']),
+      mbInformation, MB_OK);
   end;
 end;
 
