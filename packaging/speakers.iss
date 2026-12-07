@@ -30,7 +30,7 @@ Name: "speakersupdate"; Description: "{cm:SpeakersUpdateTask}"; Check: SpeakersI
 [Run]
 ; in a console, which stays open on a failure so the reason can be read
 Filename: "{cmd}"; Parameters: "/c """"{app}\engine\vozata-engine.exe"" speakers install || pause"""; WorkingDir: "{#SpeakersWorkDir}"; StatusMsg: "{cm:SpeakersStatus}"; Tasks: speakers; Flags: waituntilterminated
-Filename: "{cmd}"; Parameters: "/c """"{app}\engine\vozata-engine.exe"" speakers install --if-outdated || pause"""; WorkingDir: "{#SpeakersWorkDir}"; StatusMsg: "{cm:SpeakersUpdateStatus}"; Tasks: speakersupdate; Flags: waituntilterminated
+Filename: "{cmd}"; Parameters: "/c """"{app}\engine\vozata-engine.exe"" speakers install --if-outdated || pause"""; WorkingDir: "{#SpeakersWorkDir}"; StatusMsg: "{cm:SpeakersUpdateStatus}"; Tasks: speakersupdate; Flags: waituntilterminated skipifsilent
 
 [Code]
 function SpeakersInstalled(): Boolean;

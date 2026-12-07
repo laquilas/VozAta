@@ -114,7 +114,8 @@ updated. The setup of the new version ticks **Update speaker identification if t
 needs a newer one** (it downloads only when needed), VozAta Worker shows **Update speaker
 identification**, and `speakers install` updates it too (`speakers install --if-outdated` does
 nothing unless an update is needed). The new version is downloaded beside the current one, so a
-failed download changes nothing.
+failed download changes nothing. When VozAta and VozAta Worker are both installed on the PC,
+update both: a version up to 0.4.0 does not find the updated speaker identification.
 
 ## Troubleshooting
 

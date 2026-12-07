@@ -171,7 +171,8 @@ def test_an_outdated_runtime_is_rebuilt_beside_the_old_one(tmp_path: Path) -> No
     assert runtime.venv == runtime.root / f"venv-{REVISION}" != old
     assert run.calls[0][0][1] == "venv" and run.calls[0][0][-1] == str(runtime.venv)
     assert said[0] == ("outdated", {"old": 1, "new": REVISION})
-    assert sorted(removed) == sorted([old, runtime.root / "cache"])
+    assert sorted(removed) == sorted([runtime.root / "old-venv", runtime.root / "cache"])
+    assert not old.exists()  # renamed, then deleted
 
 
 def test_a_failed_update_keeps_the_old_runtime_ready(tmp_path: Path) -> None:
@@ -246,3 +247,46 @@ def test_a_leftover_folder_of_a_failed_attempt_is_cleared_first(tmp_path: Path) 
     ok = install(runtime, cuda=True, run=_Run(), say=lambda key, **p: None, remove_tree=remove)
 
     assert ok and removed[0] == runtime.root / f"venv-{REVISION}"
+
+
+def test_a_folder_still_held_by_a_child_is_left_whole_for_the_next_install(
+    tmp_path: Path,
+) -> None:
+    runtime, removed = _old_runtime(tmp_path), []
+    old = runtime.venv
+
+    def held(source: Path, destination: Path) -> None:
+        raise PermissionError(source)
+
+    ok = install(
+        runtime,
+        cuda=True,
+        run=_Run(),
+        say=lambda key, **p: None,
+        remove_tree=removed.append,
+        rename=held,
+    )
+
+    assert ok and old.is_dir() and runtime.venv != old
+    assert removed == [runtime.root / "cache"]
+
+
+def test_the_next_install_removes_an_old_folder_left_behind(tmp_path: Path) -> None:
+    runtime = _runtime(tmp_path)
+    install(runtime, cuda=True, run=_Run(), say=lambda key, **p: None)
+    (runtime.root / "venv" / "Scripts").mkdir(parents=True)  # held at the last update
+    (runtime.root / "old-venv-1").mkdir()  # renamed, but its delete failed
+    removed: list[Path] = []
+
+    ok = install(
+        runtime,
+        cuda=True,
+        run=_Run(),
+        say=lambda key, **p: None,
+        remove_tree=removed.append,
+        if_outdated=True,
+    )
+
+    assert ok
+    assert removed == [runtime.root / "old-venv", runtime.root / "old-venv-1"]
+    assert runtime.venv.is_dir()

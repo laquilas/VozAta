@@ -21,6 +21,7 @@ PYTHON = "3.13"
 # the update. 1 = torch 2.11 / pyannote.audio 4.0.7 (every runtime built before the revision).
 REVISION = 2
 STAGED_MARKER = "ready.new.json"  # the check writes here; renamed to ready.json at the end
+OLD_PREFIX = "old-"  # an environment no longer in use, renamed before it is deleted
 # torch 2.14.1 for PYSEC-2025-194; on Windows / Python 3.13 it is on the cu130 index, not cu128.
 # CUDA 13 needs an NVIDIA driver >= 580; with an older one DIARIZATION_DEVICE=auto uses the CPU.
 # torchaudio stops at 2.11 and torchcodec 0.17 accepts torch >= 2.11.
@@ -48,11 +49,14 @@ def install(
     say: Say,
     remove_tree: Callable[[Path], None] = lambda path: shutil.rmtree(path, ignore_errors=True),
     if_outdated: bool = False,
+    rename: Callable[[Path, Path], None] = os.replace,
 ) -> bool:
     """Build the runtime, or keep it when it is ready, current and still imports. False when a
     step failed (it was said which). An outdated runtime (phase 68) is rebuilt in a new folder
     beside it and replaced only once the new one passes the check, so a failed update keeps
     the old one working. `if_outdated` touches nothing unless the runtime is outdated."""
+    if runtime.is_ready():
+        _prune(runtime.root, runtime.venv, remove_tree, rename)
     outdated = runtime.is_outdated(REVISION)
     if if_outdated and not outdated:
         say("not_needed")
@@ -91,12 +95,28 @@ def install(
             say("failed", step=key)
             return False
     _switch(runtime, staged, target)
-    for folder in sorted(runtime.root.glob("venv*")):
-        if folder.is_dir() and folder != target:
-            remove_tree(folder)  # best effort: a running child may still hold the old one
+    _prune(runtime.root, target, remove_tree, rename)
     remove_tree(runtime.root / "cache")
     say("done", folder=runtime.root)
     return True
+
+
+def _prune(
+    root: Path,
+    keep: Path,
+    remove_tree: Callable[[Path], None],
+    rename: Callable[[Path, Path], None],
+) -> None:
+    """Delete every environment folder but `keep`. Each is renamed first: one a running child
+    still holds cannot be, so it is left whole for the next install instead of half-deleted."""
+    for folder in sorted(root.glob("venv*")):
+        if folder.is_dir() and folder != keep:
+            try:
+                rename(folder, root / f"{OLD_PREFIX}{folder.name}")
+            except OSError:
+                continue
+    for folder in sorted(root.glob(f"{OLD_PREFIX}*")):
+        remove_tree(folder)
 
 
 def _switch(runtime: SpeakerRuntime, staged: Path, target: Path) -> None:

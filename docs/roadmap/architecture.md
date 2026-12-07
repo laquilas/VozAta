@@ -937,7 +937,9 @@ only validator.
   before 68). A ready runtime with an older revision is *outdated* (`SpeakerRuntime.is_outdated`)
   but still ready; `speakers install` rebuilds it beside the one in use and switches `ready.json`
   only after the import check (a newer revision is kept: VozAta and VozAta Worker share the
-  folder). `speakers install --if-outdated` (the installers' ticked task when the runtime exists)
+  folder; an engine before 68 only knows `venv`, so both products are updated together). Old
+  folders are renamed to `old-<name>` before they are deleted; one still held is retried by the
+  next install. `speakers install --if-outdated` (the installers' ticked task when the runtime exists)
   does nothing otherwise; `speakers status --json` adds `revision` / `outdated`; the worker's
   `/local/status` task `outdated` drives VozAta Worker's **Update** button. In development the children run with
   `sys.executable` (the venv's `diarization` extra), as before.

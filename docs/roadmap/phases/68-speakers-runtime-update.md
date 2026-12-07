@@ -31,13 +31,15 @@ Raised in `__pendent__` after the dependency updates of 2026-12-05; the user ask
   packaging test scripts) has no known revision and is never outdated.
 - **Outdated is not missing**: `SpeakerRuntime.is_outdated(current)` is true when the runtime is
   ready and its revision is lower than `current`. `is_ready()` does not change: an outdated
-  runtime keeps identifying speakers until the new one is ready. Only *older* counts, so
-  VozAta and VozAta Worker of different versions sharing `%LOCALAPPDATA%\VozAta\speakers` never
-  rebuild each other's runtime back and forth.
+  runtime keeps identifying speakers until the new one is ready. Only *older* counts, so two
+  products from phase 68 on, sharing `%LOCALAPPDATA%\VozAta\speakers`, never downgrade each
+  other's runtime. A product from before phase 68 (0.4.0 and older) only knows `venv`: after an
+  update it reports speakers as not installed until it is updated too (see the notes).
 - **Safe rebuild**: `speakers install` on an outdated runtime builds the new environment in a new
   folder (`venv-<revision>`) next to the one in use, checks it, then switches `ready.json` to it
-  (written atomically) and deletes the old folder (best effort: a child process still holding it
-  only delays the delete to the next install). A failed step leaves the old runtime and marker
+  (written atomically) and deletes the old folder. Each old folder is renamed first
+  (`old-<name>`) and only then deleted: one a running child still holds cannot be renamed, so it
+  stays whole and is removed by the next `speakers install` (any mode, at its start). A failed step leaves the old runtime and marker
   untouched. A fresh or broken runtime is built the same way.
 - **`speakers install --if-outdated`** does nothing unless the runtime is ready and outdated
   (what the installer runs on an update).
@@ -48,7 +50,9 @@ Raised in `__pendent__` after the dependency updates of 2026-12-05; the user ask
   identificação de participantes** (same install, then restart).
 - **Installer**: when `%LOCALAPPDATA%\VozAta\speakers\ready.json` exists, a ticked task
   "Update speaker identification if a newer version is needed" runs
-  `vozata-engine speakers install --if-outdated` in a console (both installers).
+  `vozata-engine speakers install --if-outdated` in a console (both installers; skipped in a
+  silent setup). When the other product is installed with an older version, the setup says to
+  update it too.
 
 ## Design notes
 
@@ -89,7 +93,7 @@ Rebuilding at engine start; the CUDA libraries runtime (phase 58).
 - **Branch:** `feature/68-speakers-runtime-update`
 - **Status:** ready for PR
 - **Updated:** 2026-12-07
-- **Next step:** open the PR; the manual checks are in `__pendent__` (phase 68).
+- **Next step:** merge PR #92; the manual checks are in `__pendent__` (phase 68).
 
 ### Steps
 
@@ -99,11 +103,23 @@ Rebuilding at engine start; the CUDA libraries runtime (phase 58).
 - [x] VozAta Worker: update row and button
 - [x] Installers: update task; docs (architecture, worker-api, INSTALL)
 - [x] Local CI (engine 3051 passed, 98 %; UI 1090 passed, format clean), `__pendent__`
-- [ ] PR
+- [x] Review fixes: old folders renamed before delete and pruned at every install; the setup
+      update task skipped when silent and a warning when the other product is older; both
+      installers compiled; a real CPU update on a scratch root (revision 1 `venv` to `venv-2`,
+      torch 2.14.1+cpu, pyannote 4.2.0, old folder gone)
+- [x] PR #92
 
 ### Decisions and notes
 
 - The installer change was checked by compiling `installer.iss` (Inno Setup 6, the 0.4.0 build
   folder) into the scratchpad; the setup run itself is in `__pendent__`.
+- **Mixed versions on one PC** (VozAta and VozAta Worker share the runtime): an engine from
+  before phase 68 looks only for `venv`, which the update replaces by `venv-2`. Keeping the
+  environment at `venv` (swap by rename) was rejected: a venv that `uv` built elsewhere is not
+  guaranteed to start after a rename, and the swap fails while a child holds it. Instead both
+  products are updated together; the setup warns when the other one is older. If the old one's
+  **Download** is used meanwhile, it builds `venv` with the old pins, and the next update of the
+  new one moves to `venv-2` again (no loop once both are updated).
+- A real CPU update ran on a scratch root with the 0.4.0 build's `uv.exe` (see Steps).
 - Revision integer instead of comparing package versions: "older" is unambiguous, and torch's
   version string carries a `+cu…` / `+cpu` suffix.
