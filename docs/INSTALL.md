@@ -108,6 +108,14 @@ PC, and removed when the last of them is uninstalled. Restart
 VozAta afterwards. It also needs a Hugging Face token (`HF_TOKEN`) and the pyannote model terms
 accepted, as before.
 
+**Updates.** When a new version of VozAta needs newer PyTorch / pyannote versions, the runtime
+already on the PC is reported outdated (`speakers status`), and it keeps working until it is
+updated. The setup of the new version ticks **Update speaker identification if this version
+needs a newer one** (it downloads only when needed), VozAta Worker shows **Update speaker
+identification**, and `speakers install` updates it too (`speakers install --if-outdated` does
+nothing unless an update is needed). The new version is downloaded beside the current one, so a
+failed download changes nothing.
+
 ## Troubleshooting
 
 | Symptom | What to do |

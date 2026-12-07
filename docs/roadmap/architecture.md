@@ -931,7 +931,15 @@ only validator.
   pyannote.audio; an import check writes `ready.json`). The children import `vozata` from
   `engine\speakers\vozata.zip` (`PYTHONPATH`), so the runtime holds no copy of VozAta. Without the
   runtime, `pyannote` is the configuration error `speakers_not_installed` (no model download) and
-  the worker reports speakers `missing_extra`. In development the children run with
+  the worker reports speakers `missing_extra`. **Runtime update (68):** `ready.json` also records
+  `revision` (`runtime_install.REVISION`, bumped with the pins; a marker with only the torch
+  version is 1, `{}` is unknown) and `venv` (the environment folder, `venv-<revision>`; `venv`
+  before 68). A ready runtime with an older revision is *outdated* (`SpeakerRuntime.is_outdated`)
+  but still ready; `speakers install` rebuilds it beside the one in use and switches `ready.json`
+  only after the import check (a newer revision is kept: VozAta and VozAta Worker share the
+  folder). `speakers install --if-outdated` (the installers' ticked task when the runtime exists)
+  does nothing otherwise; `speakers status --json` adds `revision` / `outdated`; the worker's
+  `/local/status` task `outdated` drives VozAta Worker's **Update** button. In development the children run with
   `sys.executable` (the venv's `diarization` extra), as before.
 - `python -m vozata diarize <session_dir> [--minutes]` diarizes a stored session (ignores
   `DIARIZATION_ENABLED`) and optionally regenerates its minutes.

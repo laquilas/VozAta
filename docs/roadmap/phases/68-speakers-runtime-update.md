@@ -88,7 +88,7 @@ Rebuilding at engine start; the CUDA libraries runtime (phase 58).
 - **Branch:** `feature/68-speakers-runtime-update`
 - **Status:** in progress
 - **Updated:** 2026-12-07
-- **Next step:** installers — a ticked task in `packaging/speakers.iss`, shown when `{localappdata}\VozAta\speakerseady.json` exists, running `speakers install --if-outdated`; then architecture.md and docs/INSTALL.md.
+- **Next step:** run the full local CI (engine ruff/pytest, UI build/test/format), update `__pendent__`, open the PR.
 
 ### Steps
 
@@ -96,10 +96,12 @@ Rebuilding at engine start; the CUDA libraries runtime (phase 58).
 - [x] Engine: runtime revision, outdated state, safe rebuild in a new folder, `--if-outdated`, status
 - [x] Engine: worker task `outdated` on `/local/status`
 - [x] VozAta Worker: update row and button
-- [ ] Installers: update task; docs (architecture, worker-api, INSTALL)
+- [x] Installers: update task; docs (architecture, worker-api, INSTALL)
 - [ ] Local CI, `__pendent__`, PR
 
 ### Decisions and notes
 
+- The installer change was checked by compiling `installer.iss` (Inno Setup 6, the 0.4.0 build
+  folder) into the scratchpad; the setup run itself is in `__pendent__`.
 - Revision integer instead of comparing package versions: "older" is unambiguous, and torch's
   version string carries a `+cu…` / `+cpu` suffix.
