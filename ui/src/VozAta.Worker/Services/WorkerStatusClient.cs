@@ -10,7 +10,8 @@ public sealed record WorkerGpu(bool Available, string? Name);
 /// A task of the worker (phase 51): <c>speech</c>, <c>speakers</c> or <c>translation</c>; when it is
 /// not offered, <c>Reason</c> is <c>missing_extra</c>, <c>missing_hf_token</c> or null (unknown).
 /// </summary>
-public sealed record WorkerTaskStatus(string Name, bool Available, string? Reason);
+/// <param name="Outdated">Speakers: the runtime works but an update is available (phase 68).</param>
+public sealed record WorkerTaskStatus(string Name, bool Available, string? Reason, bool Outdated = false);
 
 /// <summary>The worker's <c>GET /local/status</c> (phase 47), answered to this PC only.</summary>
 public sealed record LocalStatus(

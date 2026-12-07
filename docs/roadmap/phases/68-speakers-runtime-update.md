@@ -88,14 +88,14 @@ Rebuilding at engine start; the CUDA libraries runtime (phase 58).
 - **Branch:** `feature/68-speakers-runtime-update`
 - **Status:** in progress
 - **Updated:** 2026-12-07
-- **Next step:** VozAta Worker — `WorkerTaskStatus.Outdated`, the row detail and the speakers button enabled for an update (`WorkerAppViewModel.cs`), resources in three languages.
+- **Next step:** installers — a ticked task in `packaging/speakers.iss`, shown when `{localappdata}\VozAta\speakerseady.json` exists, running `speakers install --if-outdated`; then architecture.md and docs/INSTALL.md.
 
 ### Steps
 
 - [x] Start the phase (README status, Progress)
 - [x] Engine: runtime revision, outdated state, safe rebuild in a new folder, `--if-outdated`, status
 - [x] Engine: worker task `outdated` on `/local/status`
-- [ ] VozAta Worker: update row and button
+- [x] VozAta Worker: update row and button
 - [ ] Installers: update task; docs (architecture, worker-api, INSTALL)
 - [ ] Local CI, `__pendent__`, PR
 

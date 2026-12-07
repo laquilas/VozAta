@@ -141,4 +141,16 @@
   <data name="WorkerSpeakersFailed" xml:space="preserve">
     <value>O download parou. Veja {0} e tente de novo.</value>
   </data>
+  <data name="WorkerTaskOfferedUpdate" xml:space="preserve">
+    <value>Oferecido · há uma atualização abaixo</value>
+  </data>
+  <data name="WorkerSpeakersUpdate" xml:space="preserve">
+    <value>Atualizar identificação de participantes</value>
+  </data>
+  <data name="WorkerSpeakersUpdateHelp" xml:space="preserve">
+    <value>Uma versão mais nova (cerca de 3 GB) é baixada ao lado da atual, que continua funcionando até a nova ficar pronta. O worker reinicia ao terminar.</value>
+  </data>
+  <data name="WorkerSpeakersUpdated" xml:space="preserve">
+    <value>A identificação de participantes foi atualizada. O worker está reiniciando para usá-la.</value>
+  </data>
 </root>

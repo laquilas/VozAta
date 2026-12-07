@@ -66,6 +66,15 @@ public sealed partial class WorkerAppViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(DownloadSpeakersCommand))]
     public partial bool CanDownloadSpeakers { get; private set; }
 
+    /// <summary>The speaker runtime is installed but outdated (phase 68): the button updates it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SpeakersAction), nameof(SpeakersHelp))]
+    public partial bool IsSpeakersUpdate { get; private set; }
+
+    public string SpeakersAction => T[IsSpeakersUpdate ? "WorkerSpeakersUpdate" : "WorkerSpeakersDownload"];
+
+    public string SpeakersHelp => T[IsSpeakersUpdate ? "WorkerSpeakersUpdateHelp" : "WorkerSpeakersDownloadHelp"];
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DownloadSpeakersCommand))]
     public partial bool IsDownloadingSpeakers { get; private set; }
@@ -194,8 +203,8 @@ public sealed partial class WorkerAppViewModel : ObservableObject
                 return;
             }
 
-            Message = T["WorkerSpeakersInstalled"];
-            CanDownloadSpeakers = false;
+            Message = T[IsSpeakersUpdate ? "WorkerSpeakersUpdated" : "WorkerSpeakersInstalled"];
+            CanDownloadSpeakers = IsSpeakersUpdate = false;
             if (State is WorkerState.Starting or WorkerState.Running)
             {
                 _process.Terminate();
@@ -271,13 +280,16 @@ public sealed partial class WorkerAppViewModel : ObservableObject
         }
 
         HasTasks = Tasks.Count > 0;
-        CanDownloadSpeakers = (status.Tasks ?? []).Any(task => task is { Name: "speakers", Reason: "missing_extra" });
+        IsSpeakersUpdate = (status.Tasks ?? []).Any(task => task is { Name: "speakers", Outdated: true });
+        CanDownloadSpeakers = IsSpeakersUpdate
+            || (status.Tasks ?? []).Any(task => task is { Name: "speakers", Reason: "missing_extra" });
     }
 
     private WorkerTaskRow Row(WorkerTaskStatus task)
     {
         var detail = (task.Available, task.Reason) switch
         {
+            (true, _) when task.Outdated => T["WorkerTaskOfferedUpdate"],
             (true, _) => T["WorkerTaskOffered"],
             (false, "missing_hf_token") => T.Format("WorkerTaskNeedsToken", EnvFile()),
             (false, "missing_extra") when task.Name == "speakers" => T["WorkerTaskNotInstalled"],
@@ -295,7 +307,7 @@ public sealed partial class WorkerAppViewModel : ObservableObject
         Name = Version = Gpu = Model = PairingCode = CodeExpires = Token = null;
         Addresses.Clear();
         Tasks.Clear();
-        HasTasks = CanDownloadSpeakers = false;
+        HasTasks = CanDownloadSpeakers = IsSpeakersUpdate = false;
     }
 }
 
