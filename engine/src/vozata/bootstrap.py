@@ -55,6 +55,7 @@ from vozata.connection_checks import ConnectionChecks
 from vozata.diarization import models as diarization_models
 from vozata.diarization.models import DIARIZATION_MODEL, EMBEDDING_MODEL
 from vozata.diarization.runtime import runtime_for
+from vozata.diarization.runtime_install import REVISION as SPEAKER_RUNTIME_REVISION
 from vozata.diarization.subprocess_diarizer import pyannote_from_settings
 from vozata.diarization.subprocess_embedder import pyannote_embedder_from_settings
 from vozata.domain import (
@@ -501,10 +502,12 @@ def build_worker_app(
 
 def build_worker_tasks(settings: Settings) -> list[WorkerTask]:
     """Phase 51: what this PC's worker offers and why a task is missing."""
+    runtime = runtime_for(settings)
     return worker_tasks(
         settings.hf_token,
         translation_extra=opus_mt.has_extra(),
-        diarization_extra=diarization_models.has_extra(runtime_for(settings)),  # phase 56
+        diarization_extra=diarization_models.has_extra(runtime),  # phase 56
+        speakers_outdated=runtime.packaged and runtime.is_outdated(SPEAKER_RUNTIME_REVISION),
     )
 
 

@@ -88,13 +88,13 @@ Rebuilding at engine start; the CUDA libraries runtime (phase 58).
 - **Branch:** `feature/68-speakers-runtime-update`
 - **Status:** in progress
 - **Updated:** 2026-12-07
-- **Next step:** `worker/tasks.py` — `WorkerTask.outdated` for speakers, wired from `bootstrap.py` with `runtime_for(settings).is_outdated(REVISION)`.
+- **Next step:** VozAta Worker — `WorkerTaskStatus.Outdated`, the row detail and the speakers button enabled for an update (`WorkerAppViewModel.cs`), resources in three languages.
 
 ### Steps
 
 - [x] Start the phase (README status, Progress)
 - [x] Engine: runtime revision, outdated state, safe rebuild in a new folder, `--if-outdated`, status
-- [ ] Engine: worker task `outdated` on `/local/status`
+- [x] Engine: worker task `outdated` on `/local/status`
 - [ ] VozAta Worker: update row and button
 - [ ] Installers: update task; docs (architecture, worker-api, INSTALL)
 - [ ] Local CI, `__pendent__`, PR

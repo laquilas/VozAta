@@ -56,4 +56,15 @@ def test_a_task_as_json() -> None:
         "name": "speakers",
         "available": False,
         "reason": "missing_hf_token",
+        "outdated": False,
     }
+
+
+def test_an_outdated_speaker_runtime_is_still_offered_and_says_so() -> None:
+    tasks = worker_tasks(
+        "hf_x", translation_extra=True, diarization_extra=True, speakers_outdated=True
+    )
+
+    assert tasks[1] == WorkerTask("speakers", True, None, outdated=True)
+    assert tasks[1].to_dict()["outdated"] is True
+    assert not tasks[0].outdated and not tasks[2].outdated
