@@ -7,7 +7,7 @@ multi-speaker conversations in near real time, and uses AI to generate structure
 minutes (*atas*). Runs locally by default: speech-to-text on your GPU and minutes from a
 local LLM.
 
-> **Status: usable (v0.4.0).** Every roadmap phase is done; progress is tracked in
+> **Status: usable (v0.4.1).** Every roadmap phase is done; progress is tracked in
 > [docs/roadmap/README.md](docs/roadmap/README.md). Installation: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Features
