@@ -60,13 +60,14 @@ Raised in `__pendent__` after the dependency updates of 2026-12-05; the user ask
 
 ## Acceptance criteria
 
-- [ ] An old `ready.json` (torch version, no revision) is reported outdated; `{}` is not.
-- [ ] `speakers install` rebuilds an outdated runtime into a new folder and switches to it; a
+- [x] An old `ready.json` (torch version, no revision) is reported outdated; `{}` is not.
+- [x] `speakers install` rebuilds an outdated runtime into a new folder and switches to it; a
       failed step keeps the old one ready.
-- [ ] A newer revision than the engine's is kept as it is.
-- [ ] `speakers install --if-outdated` is a no-op on a missing or current runtime.
-- [ ] VozAta Worker shows the update and its button; the installers offer the update task.
-- [ ] Every string in en / pt-BR / es; contracts updated; engine and UI checks pass locally.
+- [x] A newer revision than the engine's is kept as it is.
+- [x] `speakers install --if-outdated` is a no-op on a missing or current runtime.
+- [x] VozAta Worker shows the update and its button; the installers offer the update task
+      (tests and a compiled `installer.iss`; the setup run is in `__pendent__`).
+- [x] Every string in en / pt-BR / es; contracts updated; engine and UI checks pass locally.
 
 ## Tests
 
@@ -86,9 +87,9 @@ Rebuilding at engine start; the CUDA libraries runtime (phase 58).
 ## Progress
 
 - **Branch:** `feature/68-speakers-runtime-update`
-- **Status:** in progress
+- **Status:** ready for PR
 - **Updated:** 2026-12-07
-- **Next step:** run the full local CI (engine ruff/pytest, UI build/test/format), update `__pendent__`, open the PR.
+- **Next step:** open the PR; the manual checks are in `__pendent__` (phase 68).
 
 ### Steps
 
@@ -97,7 +98,8 @@ Rebuilding at engine start; the CUDA libraries runtime (phase 58).
 - [x] Engine: worker task `outdated` on `/local/status`
 - [x] VozAta Worker: update row and button
 - [x] Installers: update task; docs (architecture, worker-api, INSTALL)
-- [ ] Local CI, `__pendent__`, PR
+- [x] Local CI (engine 3051 passed, 98 %; UI 1090 passed, format clean), `__pendent__`
+- [ ] PR
 
 ### Decisions and notes
 
