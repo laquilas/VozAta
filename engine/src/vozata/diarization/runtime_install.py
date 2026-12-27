@@ -83,7 +83,9 @@ def install(
     steps: list[tuple[str, list[str]]] = [
         ("step_python", [uv, "venv", "--python", PYTHON, str(target)]),
         ("step_torch", [uv, "pip", "install", "--python", python, *TORCH, "--index-url", index]),
-        ("step_pyannote", [uv, "pip", "install", "--python", python, *PYANNOTE]),
+        # TORCH again: a dependency that asks for a newer torch would otherwise make uv replace the
+        # CUDA build by PyPI's, which torchaudio cannot load (seen with torch 2.11, 2026-12-27).
+        ("step_pyannote", [uv, "pip", "install", "--python", python, *TORCH, *PYANNOTE]),
         ("step_check", [python, "-c", CHECK, str(staged)]),
     ]
     say("start", folder=runtime.root, variant="CUDA" if cuda else "CPU")

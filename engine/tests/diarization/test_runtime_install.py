@@ -61,7 +61,18 @@ def test_a_fresh_install_runs_every_step_and_marks_the_runtime_ready(tmp_path: P
             "--index-url",
             CUDA_INDEX,
         ],
-        [uv, "pip", "install", "--python", python, "pyannote.audio==4.2.0", "torchcodec==0.17.0"],
+        # the torch pins again: without them uv may replace the CUDA torch by a newer PyPI one
+        [
+            uv,
+            "pip",
+            "install",
+            "--python",
+            python,
+            "torch==2.14.1",
+            "torchaudio==2.11.0",
+            "pyannote.audio==4.2.0",
+            "torchcodec==0.17.0",
+        ],
         [python, "-c", run.calls[3][0][2], str(runtime.root / "ready.new.json")],
     ]
     assert said == ["start", "step_python", "step_torch", "step_pyannote", "step_check", "done"]
