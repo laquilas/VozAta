@@ -72,9 +72,9 @@ Generating the skipped minutes automatically when the language model comes back.
 ## Progress
 
 - **Branch:** `feature/64-minutes-skipped` (stacked on `feature/63-live-options`, PR #81)
-- **Status:** ready for PR
+- **Status:** merged (PR #84)
 - **Updated:** 2026-11-03 19:23
-- **Next step:** open the PR (base `feature/63-live-options`); then the manual checks in `__pendent__`.
+- **Next step:** none; the manual checks left are in `__pendent__/README.md`.
 
 ### Steps
 
@@ -85,7 +85,7 @@ Generating the skipped minutes automatically when the language model comes back.
       by generated minutes
 - [x] UI: the chip, the row badge, the meeting page notice, the notification
 - [x] Docs, full suites
-- [ ] PR
+- [x] PR #84
 
 ### Decisions and notes
 

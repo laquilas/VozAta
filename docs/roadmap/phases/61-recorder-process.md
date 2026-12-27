@@ -134,10 +134,9 @@ reattach UX (phase 62); options edited during the recording (63); skipped minute
 ## Progress
 
 - **Branch:** `feature/61-recorder-process`
-- **Status:** ready for PR
+- **Status:** merged (PR #79)
 - **Updated:** 2026-11-03 18:07
-- **Next step:** open the PR; then phase 62 (stacked on this branch). The manual check with the
-  microphone waits until the user stops the recording they were making (listed in `__pendent__`).
+- **Next step:** none; the manual checks left are in `__pendent__/README.md`.
 
 ### Steps
 
@@ -159,7 +158,7 @@ reattach UX (phase 62); options edited during the recording (63); skipped minute
 - [x] UI view models and views, strings
 - [x] Docs (architecture §9 / §8 / new §18, api-contract), full suites
 - [ ] Manual check with the microphone (after the user's recording): `__pendent__/README.md`
-- [ ] PR
+- [x] PR #79
 
 ### Decisions and notes
 

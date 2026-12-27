@@ -74,9 +74,9 @@ Options edited during the recording (63); the minutes marker (64).
 ## Progress
 
 - **Branch:** `feature/62-engine-gate` (stacked on `feature/61-recorder-process`, PR #79)
-- **Status:** ready for PR
+- **Status:** merged (PR #83)
 - **Updated:** 2026-11-03 18:29
-- **Next step:** open the PR (base `feature/61-recorder-process`); then phase 63.
+- **Next step:** none; the manual checks left are in `__pendent__/README.md`.
 
 ### Steps
 
@@ -88,7 +88,7 @@ Options edited during the recording (63); the minutes marker (64).
 - [x] UI: reattach: transcript and options of a recording restored
 - [x] UI: close while recording: keep recording in background / stop and close / cancel
 - [x] Docs, full suites
-- [ ] PR
+- [x] PR #83
 
 ### Decisions and notes
 

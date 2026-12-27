@@ -80,9 +80,9 @@ Changing devices during a recording.
 ## Progress
 
 - **Branch:** `feature/63-live-options` (stacked on `feature/62-engine-gate`, PR #80)
-- **Status:** ready for PR
+- **Status:** merged (PR #81)
 - **Updated:** 2026-11-03 19:02
-- **Next step:** open the PR (base `feature/62-engine-gate`); then phase 64.
+- **Next step:** none; the manual checks left are in `__pendent__/README.md`.
 
 ### Steps
 
@@ -94,7 +94,7 @@ Changing devices during a recording.
 - [x] Engine: live transcription off and on during the recording
 - [x] UI: chips editable while recording, debounced `PATCH`, `session_updated`
 - [x] Docs, full suites
-- [ ] PR
+- [x] PR #81
 
 ### Decisions and notes
 

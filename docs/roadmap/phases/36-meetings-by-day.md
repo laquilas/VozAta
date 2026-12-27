@@ -68,10 +68,9 @@ Calendar/reports view, tags beyond template and language, bulk actions.
 ## Progress
 
 - **Branch:** `feature/36-meetings-by-day`
-- **Status:** ready for PR
+- **Status:** merged (PR #50)
 - **Updated:** 2026-10-17 23:15
-- **Next step:** the user runs the manual check recipe below on the reference machine, attaches
-  real screenshots if wanted, and merges the PR.
+- **Next step:** none; the manual checks left are in `__pendent__/README.md`.
 
 ### Steps
 

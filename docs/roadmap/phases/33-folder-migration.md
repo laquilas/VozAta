@@ -70,10 +70,9 @@ Exporting the database back to folders (backlog), deleting the folders.
 ## Progress
 
 - **Branch:** `feature/33-folder-migration` (stacked on `feature/32-audio-in-sqlite`, PR #49)
-- **Status:** ready for PR
+- **Status:** merged (PR #53)
 - **Updated:** 2026-10-18 19:46
-- **Next step:** open the PR (base `feature/32-audio-in-sqlite`); before merge the user runs
-  part B of the manual check recipe below.
+- **Next step:** none; the manual checks left are in `__pendent__/README.md`.
 
 ### Steps
 
@@ -83,7 +82,7 @@ Exporting the database back to folders (backlog), deleting the folders.
 - [x] `storage/migration.py` `FolderImporter`: full import in one transaction, interrupted
       folders (repairs only), bad folders → `migration_errors`, free-space check
 - [x] `SessionManager.busy`; background migration job in `serve` (pauses while recording)
-- [ ] API: `GET /migration`, `migration_progress` / `migration_done` events, first WS messages
+- [x] API: `GET /migration`, `migration_progress` / `migration_done` events, first WS messages
 - [x] CLI `python -m vozata migrate [--dry-run]`
 - [x] UI: client DTOs, `MigrationViewModel`, banner + done toast + errors dialog, strings
 - [x] Docs (architecture §8, api-contract), full suites, manual check recipe

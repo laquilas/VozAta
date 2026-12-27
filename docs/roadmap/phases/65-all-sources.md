@@ -110,9 +110,9 @@ devices plugged in during a recording.
 ## Progress
 
 - **Branch:** `feature/65-all-sources`
-- **Status:** ready for PR
+- **Status:** merged (PR #87)
 - **Updated:** 2026-11-12
-- **Next step:** open the PR; then the manual checks in `__pendent__` (the chip in the real app, the Intel array).
+- **Next step:** none; the manual checks left are in `__pendent__/README.md`.
 
 ### Steps
 
@@ -123,7 +123,7 @@ devices plugged in during a recording.
 - [x] Engine: recorder API (`sources` routes and event)
 - [x] UI: the source list
 - [x] Docs (architecture, api-contract, config keys), full suites
-- [ ] PR
+- [x] PR #87
 
 ### Decisions and notes
 
