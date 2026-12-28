@@ -128,6 +128,11 @@ public sealed class RecorderClient(HttpClient http) : IRecorderClient
         {
             throw new EngineUnavailableException(error.Message, error);
         }
+        catch (OperationCanceledException error) when (!cancellationToken.IsCancellationRequested)
+        {
+            // HttpClient.Timeout, not the caller: the process is there but hangs
+            throw new EngineUnavailableException(error.Message, error);
+        }
 
         using (response)
         {

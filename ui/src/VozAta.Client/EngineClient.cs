@@ -490,6 +490,11 @@ public sealed class EngineClient(HttpClient http) : IEngineClient
         {
             throw new EngineUnavailableException(error.Message, error);
         }
+        catch (OperationCanceledException error) when (!cancellationToken.IsCancellationRequested)
+        {
+            // HttpClient.Timeout, not the caller: the process is there but hangs
+            throw new EngineUnavailableException(error.Message, error);
+        }
 
         if (response.IsSuccessStatusCode)
         {
