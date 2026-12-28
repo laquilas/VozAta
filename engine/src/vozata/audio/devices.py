@@ -35,6 +35,18 @@ def _to_device(info: Mapping[str, Any]) -> DeviceInfo:
     )
 
 
+def _usable(info: Mapping[str, Any]) -> bool:
+    """False for a device Windows lists but cannot open now: a Bluetooth speaker out of reach has
+    no channels and a sample rate of 0."""
+    return info["maxInputChannels"] > 0 and info["defaultSampleRate"] > 0
+
+
+def _default(info: Mapping[str, Any]) -> DeviceInfo:
+    if not _usable(info):
+        raise LookupError(f"The default audio device ({info['name'] or 'unnamed'}) cannot capture")
+    return _to_device(info)
+
+
 @contextmanager
 def _session(pa: Any | None) -> Iterator[Any]:
     if pa is not None:
@@ -58,7 +70,7 @@ def list_input_devices(pa: Any | None = None) -> list[DeviceInfo]:
             _to_device(info)
             for info in devices
             if info["hostApi"] == wasapi
-            and info["maxInputChannels"] > 0
+            and _usable(info)
             and not info.get("isLoopbackDevice", False)
         ]
 
@@ -66,7 +78,8 @@ def list_input_devices(pa: Any | None = None) -> list[DeviceInfo]:
 def list_loopback_devices(pa: Any | None = None) -> list[DeviceInfo]:
     """WASAPI loopback devices (what each output device plays)."""
     with _session(pa) as audio:
-        return [_to_device(info) for info in audio.get_loopback_device_info_generator()]
+        infos = audio.get_loopback_device_info_generator()
+        return [_to_device(info) for info in infos if _usable(info)]
 
 
 def default_input(pa: Any | None = None) -> DeviceInfo:
@@ -74,14 +87,14 @@ def default_input(pa: Any | None = None) -> DeviceInfo:
     with _session(pa) as audio:
         index = audio.get_host_api_info_by_type(PA_WASAPI)["defaultInputDevice"]
         if index >= 0:
-            return _to_device(audio.get_device_info_by_index(index))
-        return _to_device(audio.get_default_input_device_info())
+            return _default(audio.get_device_info_by_index(index))
+        return _default(audio.get_default_input_device_info())
 
 
 def default_loopback(pa: Any | None = None) -> DeviceInfo:
     """The loopback of the default output device."""
     with _session(pa) as audio:
-        return _to_device(audio.get_default_wasapi_loopback())
+        return _default(audio.get_default_wasapi_loopback())
 
 
 def find_device(device_id: int, pa: Any | None = None) -> DeviceInfo:
@@ -91,7 +104,7 @@ def find_device(device_id: int, pa: Any | None = None) -> DeviceInfo:
             info = audio.get_device_info_by_index(device_id)
         except OSError:
             raise LookupError(f"No audio device with id {device_id}") from None
-        if info["maxInputChannels"] <= 0:
+        if not _usable(info):
             raise LookupError(f"Audio device {device_id} cannot capture")
         return _to_device(info)
 

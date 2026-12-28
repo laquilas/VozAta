@@ -77,6 +77,30 @@ def test_loopback_devices_are_listed() -> None:
     assert [(device.id, device.is_loopback) for device in devices] == [(3, True)]
 
 
+def _with_a_dead_device(loopback: bool) -> FakePyAudio:
+    """A Bluetooth speaker out of reach: Windows lists it without a name, channels or rate."""
+    pa = FakePyAudio(default_wasapi_input=5)
+    dead = _device(5, "", WASAPI, 0 if loopback else 1, loopback=loopback)
+    pa.devices.append({**dead, "defaultSampleRate": 0.0})
+    return pa
+
+
+def test_devices_that_cannot_record_are_not_listed() -> None:
+    assert [d.id for d in list_loopback_devices(_with_a_dead_device(loopback=True))] == [3]
+    assert [d.id for d in list_input_devices(_with_a_dead_device(loopback=False))] == [2, 4]
+
+
+def test_a_dead_device_is_refused_as_the_choice_or_the_default() -> None:
+    pa = _with_a_dead_device(loopback=False)
+    with pytest.raises(LookupError):
+        find_device(5, pa)
+    with pytest.raises(LookupError):
+        default_input(pa)
+    pa.get_default_wasapi_loopback = lambda: pa.devices[5]  # type: ignore[method-assign]
+    with pytest.raises(LookupError):
+        default_loopback(pa)
+
+
 def test_default_input_is_the_wasapi_default() -> None:
     assert default_input(FakePyAudio()).id == 2
 
