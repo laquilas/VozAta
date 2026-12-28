@@ -146,3 +146,11 @@ devices plugged in during a recording.
   dropping such a mic would also lose the user's own words.
 - `mic` / `system` stay the logical channels: the recorder mixes the selected sources into them,
   so the engine, the database and the minutes need no change in this phase.
+- 2026-12-27 (0.4.1, two PCs): Windows can list a device with 0 channels or sample rate 0; it is now
+  skipped (it made every recording fail). A device that hangs before any other is open now ends the
+  start at once with `503 device_timeout` and its name, because all opens share the PortAudio thread.
+  Seen on real hardware: the message and the app staying open. Not seen yet: a successful recording
+  with these fixes. On both PCs Windows ended `Audiosrv` as hung 4 to 6 minutes after the first open
+  that never returned; recorders with a pending open had been force-stopped in between (known to
+  wedge WASAPI). The reference machine recovered when Windows restarted the service; the GPU PC did
+  not. Whether opening every device starts the hang is open (`CAPTURE_SOURCES=pair` opens only two).

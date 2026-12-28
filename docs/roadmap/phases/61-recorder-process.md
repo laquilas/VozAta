@@ -182,3 +182,5 @@ reattach UX (phase 62); options edited during the recording (63); skipped minute
   link in `live/<id>/engine.json`.
 - The writer flushes to the OS every 0.1 s step (a killed process loses at most that) and fsyncs
   every `RECORDER_FSYNC_SECONDS` (a power cut loses at most that).
+- 2026-12-27: in the installed app Start is enabled before the engine answers (7 to 8 s after the
+  launch). No recording succeeded that day (phase 65 notes), so the other manual checks are open.

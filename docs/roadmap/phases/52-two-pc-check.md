@@ -119,3 +119,17 @@ Automating the UI steps (UI Automation across two PCs), CI for the script.
   `/health` needs more than 2 s. Engine 2468 tests (99.5 %), UI 912 + 25, ruff (src, tests, scripts)
   and dotnet format clean. The scratch worker, client folders and processes were removed. Not
   checked: two PCs, the manual UI steps of the checklist (they need the user at both PCs).
+- Run of 2026-12-27, two PCs: client on the reference machine (RTX 3050), VozAta Worker 0.4.1
+  on the GPU PC (RTX 3060), over Wi-Fi, `two_pc_check.py --code <code> --record --play <speech WAV>`:
+
+  | Step | Result |
+  |---|---|
+  | discover, pair, health | PASS (speech, speakers, translation) |
+  | translate | PASS ("Let's postpone the beta release until next Tuesday.") |
+  | diarize + cancel | PASS |
+  | pre-emption | PASS: kept running on the worker; with `--local-speech` paused, then finished |
+
+  Repeated on speaker runtime revision 2: the same, except one "diarize + cancel" that failed with
+  "Server disconnected" and passed when repeated (the worker process had not restarted). In the app,
+  with app and worker on the GPU PC: Find workers, pairing, Test and the three switches saved and
+  reloaded. Not checked: the sidebar while recording, worker off, the fallback notification.

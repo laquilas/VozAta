@@ -123,3 +123,8 @@ Rebuilding at engine start; the CUDA libraries runtime (phase 58).
 - A real CPU update ran on a scratch root with the 0.4.0 build's `uv.exe` (see Steps).
 - Revision integer instead of comparing package versions: "older" is unambiguous, and torch's
   version string carries a `+cu…` / `+cpu` suffix.
+- 2026-12-27, the GPU PC (RTX 3060), revision 1 to 2 from VozAta Worker 0.4.1: `status --json` said
+  `"revision": 1, "outdated": true`; meetings got their speakers from the old runtime during the
+  download; a network failure stopped the first try and the old runtime kept working; the second ended
+  with `"revision": 2, "venv": "venv-2"` and no `venv`. The pyannote step now repeats the torch pins:
+  without them uv had replaced torch while installing the 0.4.0 runtime.
