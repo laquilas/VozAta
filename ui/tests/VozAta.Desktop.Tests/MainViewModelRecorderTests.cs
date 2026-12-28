@@ -55,6 +55,21 @@ public sealed class MainViewModelRecorderTests
     }
 
     [Fact]
+    public async Task The_recorder_status_follows_the_language_the_engine_brings()
+    {
+        var viewModel = Create();
+        await viewModel.InitializeAsync();
+        await SendAsync(viewModel, _recorderEvents, new RecorderConnectionChangedEvent(true));
+        var changed = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+
+        _localization.SetLanguage("pt-BR");
+
+        Assert.Contains(nameof(MainViewModel.RecorderText), changed);
+        Assert.Equal("Gravador pronto", viewModel.RecorderText);
+    }
+
+    [Fact]
     public async Task A_recorder_that_does_not_start_is_reported_and_the_engine_still_starts()
     {
         _recorderProcess.Result = RecorderStartResult.Failed;

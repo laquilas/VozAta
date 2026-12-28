@@ -46,9 +46,9 @@ Requested by the user on 2026-11-12.
 ## Progress
 
 - **Branch:** `feature/67-installer-maintenance`
-- **Status:** ready for PR
+- **Status:** merged (PR #88)
 - **Updated:** 2026-11-12
-- **Next step:** open the PR; then `maintenance-test.ps1` and the interactive checks in `__pendent__`.
+- **Next step:** none; the manual checks left are in `__pendent__/README.md`.
 
 ### Steps
 
@@ -57,7 +57,7 @@ Requested by the user on 2026-11-12.
 - [x] Installer: `maintenance.iss` (Update / Reinstall / Remove, delete-data option, downgrade question, uninstaller question, `/DELETEDATA`)
 - [x] `maintenance-test.ps1` scenarios (a separate script: `install-test.ps1` checks one clean install); README / `docs/INSTALL.md`; version 0.4.0
 - [x] Build both installers (0.4.0: 189 MB and 171 MB); the scenario run is left to the user (`__pendent__`)
-- [ ] PR
+- [x] PR #88
 
 ### Decisions and notes
 

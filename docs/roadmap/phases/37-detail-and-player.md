@@ -70,10 +70,9 @@ Waveform rendering, audio editing/trimming, video.
 
 - **Branch:** `feature/37-detail-and-player` (stacked on `feature/33-folder-migration`, PR #51,
   itself on `feature/32-audio-in-sqlite`, PR #49)
-- **Status:** ready for PR
+- **Status:** merged (PR #52)
 - **Updated:** 2026-10-18 20:19
-- **Next step:** open the PR (base `feature/33-folder-migration`); before merge the user runs
-  part B of the manual check recipe below.
+- **Next step:** none; the manual checks left are in `__pendent__/README.md`.
 
 ### Steps
 

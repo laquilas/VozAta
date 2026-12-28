@@ -305,7 +305,7 @@ class Recording:
                 self._capture.start()
             except NoSourceError as error:
                 self._abort([])
-                raise RecordingError("device_failed", str(error)) from None
+                raise RecordingError(error.code, str(error)) from None
             self._heartbeat.start()
             self._report()
             return

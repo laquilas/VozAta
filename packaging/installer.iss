@@ -68,7 +68,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Type: files; Name: "{app}\VozAta.Worker.exe"
 Type: files; Name: "{app}\VozAta.Worker.pdb"
 Type: files; Name: "{app}\worker.settings.json"
-Type: files; Name: "{userprograms}\VozAta Worker.lnk"
+; the separate VozAta Worker has a shortcut of the same name: keep it when that is installed
+Type: files; Name: "{userprograms}\VozAta Worker.lnk"; Check: not OtherProductInstalled
 
 [Files]
 Source: "{#BuildDir}\ui\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion

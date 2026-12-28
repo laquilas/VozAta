@@ -20,6 +20,22 @@ public sealed class EngineProcessTests : IDisposable
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
     [Fact]
+    public async Task A_slow_process_start_does_not_block_the_caller()
+    {
+        // an antivirus can hold a new executable for minutes: the window must stay alive
+        _client.UnavailableHealthChecks = 1;
+        using var gate = new ManualResetEventSlim();
+        _runner.OnStart = () => gate.Wait(TimeSpan.FromSeconds(5));
+
+        var starting = Engine().EnsureRunningAsync();
+
+        Assert.False(starting.IsCompleted);
+        Assert.False(gate.IsSet);
+        gate.Set();
+        Assert.Equal(EngineStartResult.Started, await starting);
+    }
+
+    [Fact]
     public async Task A_running_engine_is_used_and_never_stopped()
     {
         var engine = Engine();
@@ -224,8 +240,11 @@ public sealed class EngineProcessTests : IDisposable
 
         public bool ExitImmediately { get; set; }
 
+        public Action OnStart { get; set; } = () => { };
+
         public IRunningProcess Start(string fileName, string arguments, string workingDirectory)
         {
+            OnStart();
             Started.Add((fileName, arguments, workingDirectory));
             var process = new FakeProcess { HasExited = ExitImmediately };
             Processes.Add(process);

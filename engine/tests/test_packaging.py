@@ -107,3 +107,12 @@ def test_the_speaker_child_imports_from_the_source_zip(tmp_path: Path) -> None:
     )
 
     assert str(target) in result.stdout
+
+
+def test_updating_vozata_keeps_the_shortcut_of_an_installed_worker() -> None:
+    # The 0.1.0 clean-up removes "VozAta Worker.lnk", which the separate VozAta Worker also uses.
+    script = (PACKAGING / "installer.iss").read_text(encoding="utf-8-sig")
+    section = script.split("[InstallDelete]")[1].split("\n[")[0]
+    [line] = [text for text in section.splitlines() if "VozAta Worker.lnk" in text]
+
+    assert line.endswith("Check: not OtherProductInstalled")

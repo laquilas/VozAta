@@ -37,7 +37,7 @@ dependencies = [
 
 [project.optional-dependencies]
 cuda = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9,<10"]
-dev = ["pytest", "pytest-cov", "ruff", "pypdf>=6.21.4"]
+dev = ["pytest", "pytest-cov", "ruff", "pypdf>=7.2"]
 # Speaker identification (phase 14). For CUDA, install the CUDA build of torch first:
 #   pip install torch --index-url https://download.pytorch.org/whl/cu130
 diarization = ["pyannote.audio>=4", "torch"]

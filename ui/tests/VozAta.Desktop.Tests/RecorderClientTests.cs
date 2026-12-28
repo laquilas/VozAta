@@ -65,6 +65,26 @@ public sealed class RecorderClientTests
     }
 
     [Fact]
+    public async Task A_recorder_that_does_not_answer_in_time_is_unavailable()
+    {
+        var handler = new FakeHttpHandler(_ => throw new TaskCanceledException("HttpClient.Timeout"));
+        var client = new RecorderClient(handler.Client());
+
+        await Assert.ThrowsAsync<EngineUnavailableException>(
+            () => client.StartAsync(new StartRecordingRequest(null, null, new Dictionary<string, object?>())));
+    }
+
+    [Fact]
+    public async Task A_call_the_app_cancels_stays_cancelled()
+    {
+        using var stop = new CancellationTokenSource();
+        await stop.CancelAsync();
+        var client = new RecorderClient(FakeHttpHandler.Json(Summary).Client());
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.StopAsync(stop.Token));
+    }
+
+    [Fact]
     public async Task A_page_that_is_not_the_envelope_is_a_generic_error()
     {
         var handler = FakeHttpHandler.Json("<html>", HttpStatusCode.BadGateway);

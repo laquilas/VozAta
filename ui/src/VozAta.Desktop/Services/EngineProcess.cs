@@ -91,7 +91,8 @@ public sealed class EngineProcess(
             return EngineStartResult.Failed;
         }
 
-        _process = runner.Start(fileName, arguments, workingDirectory);
+        // off the UI thread: an antivirus can hold the start of a new executable for minutes
+        _process = await Task.Run(() => runner.Start(fileName, arguments, workingDirectory), cancellationToken);
         for (var waited = TimeSpan.Zero; waited < options.StartTimeout; waited += PollInterval)
         {
             if (_process.HasExited)

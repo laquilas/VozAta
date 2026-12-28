@@ -53,9 +53,9 @@ Transcribing each source on its own track.
 ## Progress
 
 - **Branch:** `feature/66-sources-after-meeting`
-- **Status:** ready for PR
+- **Status:** merged (PR #90)
 - **Updated:** 2026-11-12
-- **Next step:** open the PR; then the manual check in `__pendent__` (a real recording with every device, then another choice on the meeting page).
+- **Next step:** none; the manual checks left are in `__pendent__/README.md`.
 
 ### Steps
 
@@ -64,7 +64,7 @@ Transcribing each source on its own track.
 - [x] Engine: `SessionSources`, routes, prune, delete with the meeting
 - [x] UI: the meeting page's audio sources panel
 - [x] Docs, full suites
-- [ ] PR
+- [x] PR #90
 
 ### Decisions and notes
 

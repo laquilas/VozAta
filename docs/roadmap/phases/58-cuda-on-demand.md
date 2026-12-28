@@ -87,3 +87,5 @@ versions.
 - [x] Packaging: no CUDA in the build; `gpu.iss` in both installers (its Check function lives in `speakers.iss`: one [Code] section)
 - [x] Docs (INSTALL GPU support, remote-worker, architecture)
 - [x] Suites; build; GPU check with the downloaded runtime; copy to F:
+- 2026-12-27, RTX 3060: setup 0.4.1 with `/TASKS=gpu` (silent) ended with 0 in 364 s with the CUDA
+  libraries in place. Transcription by the client itself on that GPU was not checked.

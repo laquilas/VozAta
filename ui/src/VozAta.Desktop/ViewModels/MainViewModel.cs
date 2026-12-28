@@ -783,6 +783,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         Recorder.RefreshTexts();
         OnPropertyChanged(nameof(EngineText));
+        OnPropertyChanged(nameof(RecorderText));
         Health.RefreshTexts();
         Appearance.RefreshTexts();
     }

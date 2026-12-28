@@ -114,3 +114,5 @@ it), other runtimes (translation already ships in the standard build).
 - [x] Worker app: the Download button — `e185465`
 - [x] Docs (INSTALL, remote-worker, two-pc-check, architecture, worker-api)
 - [x] Full suites; manual check (packaged build, runtime install, diarization)
+- 2026-12-27: the 0.4.0 setup task can no longer install the runtime (uv replaced the pinned torch
+  while installing pyannote); fixed by repeating the pins. The task with the fix was not run.

@@ -62,7 +62,9 @@ public sealed class RecorderProcess(
             return RecorderStartResult.Failed;
         }
 
-        using var process = runner.Start(fileName, arguments, workingDirectory); // released, never killed
+        // off the UI thread: an antivirus can hold the start of a new executable for minutes
+        using var process = await Task.Run(
+            () => runner.Start(fileName, arguments, workingDirectory), cancellationToken); // released, never killed
         for (var waited = TimeSpan.Zero; waited < options.StartTimeout; waited += PollInterval)
         {
             await _delay(PollInterval, cancellationToken);

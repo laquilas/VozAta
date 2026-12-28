@@ -449,6 +449,14 @@ public sealed class EngineClientTests
     }
 
     [Fact]
+    public async Task An_engine_that_does_not_answer_in_time_is_unavailable()
+    {
+        var handler = new FakeHttpHandler(_ => throw new TaskCanceledException("HttpClient.Timeout"));
+
+        await Assert.ThrowsAsync<EngineUnavailableException>(() => new EngineClient(handler.Client()).GetHealthAsync());
+    }
+
+    [Fact]
     public async Task Connection_failures_become_engine_unavailable()
     {
         var handler = new FakeHttpHandler(_ => throw new HttpRequestException("refused"));
