@@ -213,6 +213,25 @@ def test_start_fails_when_no_source_opens(tmp_path: Path) -> None:
     assert read_manifest(recording.folder).stop_reason == "device_failed"
 
 
+@pytest.mark.parametrize("hang", [SourceOpenTimeoutError("hung"), TimeoutError("no answer")])
+def test_a_hung_first_source_ends_the_start_without_waiting_for_the_others(
+    tmp_path: Path, hang: Exception
+) -> None:
+    # Every open runs on the one PortAudio thread: behind a hung one they would only time out too.
+    time, observer = Time(), SourceObserver()
+    devices = Devices(fail={20: hang})
+    recording = create(tmp_path, time, devices, observer)
+
+    with pytest.raises(RecordingError) as error:
+        recording.start()
+
+    assert (error.value.code, str(error.value)) == (
+        "device_timeout",
+        "Microfone (JBL) did not open",
+    )
+    assert not any(devices.made[i].started for i in (21, 23, 24))
+
+
 def test_every_source_silent_is_reported_once(tmp_path: Path) -> None:
     time, devices, observer = Time(), Devices(), SourceObserver()
     recording = create(tmp_path, time, devices, observer)

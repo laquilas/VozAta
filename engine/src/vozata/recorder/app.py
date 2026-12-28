@@ -276,10 +276,10 @@ class RecorderApp:
                 else:
                     devices = resolve_devices(audio.call, audio.pa, mic, system)
             except LookupError as error:
-                audio.close()
+                _release(audio)
                 raise ApiError(404, "device_not_found", str(error)) from None
             except (OSError, TimeoutError) as error:
-                audio.close()
+                _release(audio)
                 raise ApiError(503, "audio_unavailable", str(error)) from None
             recording = Recording.create(
                 self.live,
@@ -419,7 +419,7 @@ class RecorderApp:
         try:
             recording.start()
         except RecordingError as error:
-            audio.close()
+            _release(audio)
             raise ApiError(503, error.code, str(error)) from None
         self._current = recording
         self._audio = audio
@@ -451,7 +451,7 @@ class RecorderApp:
                     sources=specs,
                 )
             except RecordingError as error:
-                audio.close()
+                _release(audio)
                 raise ApiError(409, error.code, str(error)) from None
             self._begin(recording, audio)
             return recording.summary()
@@ -466,7 +466,7 @@ class RecorderApp:
         try:
             return resolve_devices(audio.call, audio.pa, None, None)
         except (LookupError, OSError, TimeoutError) as error:
-            audio.close()
+            _release(audio)
             raise ApiError(503, "audio_unavailable", str(error)) from None
 
     def _sources_of(self, audio: AudioThread, saved: dict[str, Any]) -> list[SourceSpec]:
@@ -474,7 +474,7 @@ class RecorderApp:
         try:
             specs = resolve_sources(audio.call, audio.pa, None, None)
         except (LookupError, OSError, TimeoutError) as error:
-            audio.close()
+            _release(audio)
             raise ApiError(503, "audio_unavailable", str(error)) from None
         found = match_saved(saved, specs)
         preferred = {i for i, entry in saved.items() if entry.get("preferred")}
@@ -492,10 +492,7 @@ class RecorderApp:
             _log.error("Recording %s stopped with audio not yet on disk: %s", recording.id, error)
         finally:
             if audio is not None:
-                try:
-                    audio.close()
-                except Exception:
-                    _log.exception("Releasing the audio backend failed")
+                _release(audio)
             self._audio = None
         return recording.summary()
 
@@ -527,6 +524,14 @@ def _device(info: DeviceInfo) -> dict[str, Any]:
         "sample_rate": info.sample_rate,
         "channels": info.channels,
     }
+
+
+def _release(audio: AudioThread) -> None:
+    """Close the audio backend; a hung driver call may keep it from answering."""
+    try:
+        audio.close()
+    except Exception:
+        _log.exception("Releasing the audio backend failed")
 
 
 def _main_devices(specs: list[SourceSpec]) -> dict[Channel, DeviceInfo]:

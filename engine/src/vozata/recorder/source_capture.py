@@ -17,7 +17,7 @@ from typing import Any, Protocol
 import numpy as np
 
 from vozata.audio.levels import rms_db
-from vozata.audio.opener import SourceOpenTimeoutError, open_with_timeout
+from vozata.audio.opener import open_with_timeout
 from vozata.domain import Channel
 from vozata.heartbeat import Heartbeat
 from vozata.ports import AudioSource
@@ -47,7 +47,11 @@ class SourceObserver(Protocol):
 
 
 class NoSourceError(RuntimeError):
-    """Not one source could be opened."""
+    """Not one source could be opened; `code` is the API error code."""
+
+    def __init__(self, message: str, code: str = "device_failed") -> None:
+        super().__init__(message)
+        self.code = code
 
 
 SourceFactory = Callable[[Any, Clock], AudioSource]
@@ -87,6 +91,7 @@ class SourceCapture:
         self._warned_silent = False
         self._opener: threading.Thread | None = None
         self._first_open = threading.Event()
+        self._hung: str | None = None  # the device whose open never answered
         folder.mkdir(parents=True, exist_ok=True)
         frames = start_frames or {}
         for spec in self._specs:
@@ -138,7 +143,8 @@ class SourceCapture:
         """Open the sources on a background thread, the preferred ones first; return as soon as
         one is open (a hung device delays only itself and the ones after it).
 
-        `NoSourceError` when every source failed.
+        `NoSourceError` when every source failed, or when one hung before any was open: every open
+        runs on the one PortAudio thread, so the others would only time out behind it.
         """
         for track in self.tracks.values():
             track.start()
@@ -151,6 +157,8 @@ class SourceCapture:
         self._first_open.wait()
         if not self._opened:
             self._accepting = False
+            if self._hung is not None:
+                raise NoSourceError(f"{self._hung} did not open", "device_timeout")
             raise NoSourceError("No audio device could be opened")
         self._beat.start()
         self._report()
@@ -232,7 +240,8 @@ class SourceCapture:
                 self._settings.open_timeout,
                 lambda: self._accepting,
             )
-        except SourceOpenTimeoutError:
+        except TimeoutError:  # ours, or PortAudio's own limit
+            self._hung = spec.name
             self._failed(spec, f"{spec.name} did not open")
             return False
         except Exception as error:
@@ -251,6 +260,8 @@ class SourceCapture:
                     return
                 if self._open(spec):
                     self._first_open.set()
+                elif self._hung is not None and not self._opened:
+                    return
         finally:
             self._first_open.set()  # every one tried: `start` decides
         self._report()

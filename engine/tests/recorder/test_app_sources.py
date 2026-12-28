@@ -11,7 +11,7 @@ import pytest
 
 from tests.audio.test_devices import FakePyAudio
 from tests.fakes import FakeAudioSource
-from tests.recorder.test_app import Rig
+from tests.recorder.test_app import FakeAudio, Rig
 from vozata.recorder.manifest import live_dir, read_manifest
 from vozata.recorder.recording import Recording
 from vozata.recorder.sources import resolve_sources
@@ -149,3 +149,21 @@ def test_start_up_continues_every_saved_source(rig: Rig) -> None:
     ]
     assert [s["preferred"] for s in sources] == [True, False, True]
     rig.client.request("POST", "/recordings/current/stop")
+
+
+def test_a_hung_device_is_reported_even_when_portaudio_cannot_be_released(
+    rig: Rig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def hang(self: Any, on_samples: Any) -> None:
+        raise TimeoutError("PortAudio did not answer within 20 s")
+
+    def stuck(self: Any) -> None:
+        raise TimeoutError("PortAudio did not answer within 5 s")
+
+    monkeypatch.setattr(FakeAudioSource, "start", hang)
+    monkeypatch.setattr(FakeAudio, "close", stuck)
+
+    status, body = rig.client.request("POST", "/recordings", {})
+
+    assert (status, body["error"]["code"]) == (503, "device_timeout")
+    assert "did not open" in body["error"]["message"]
