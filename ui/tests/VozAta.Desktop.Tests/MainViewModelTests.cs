@@ -301,6 +301,98 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public async Task A_worker_that_comes_up_later_shows_in_the_sidebar()
+    {
+        _client.Health = _client.Health with { Worker = Worker("fallback") };
+        var delays = new ManualDelay();
+        var viewModel = await PollingAsync(delays);
+        Assert.True(viewModel.Health.IsWorkerOff);
+
+        _client.Health = _client.Health with { Worker = Worker("worker") };
+        await delays.ElapseAsync();
+
+        Assert.Equal(("Worker: 192.168.0.30", false), (viewModel.Health.WorkerText, viewModel.Health.IsWorkerOff));
+        Assert.All(delays.Waits, wait => Assert.Equal(MainViewModel.WorkerCheckInterval, wait));
+    }
+
+    [Theory]
+    [InlineData("worker", true)] // it answers: a fallback event reports when it stops
+    [InlineData("local", true)] // no task uses it
+    [InlineData("fallback", false)] // the engine is down: its reconnection reloads the health
+    public async Task The_health_is_not_polled_without_a_worker_to_wait_for(string task, bool connected)
+    {
+        _client.Health = _client.Health with { Worker = Worker(task) };
+        var delays = new ManualDelay();
+        var viewModel = await PollingAsync(delays);
+        await SendAsync(viewModel, new ConnectionChangedEvent(connected));
+        var checks = _client.Calls.Count(call => call == "health");
+
+        await delays.ElapseAsync();
+
+        Assert.Equal(checks, _client.Calls.Count(call => call == "health"));
+    }
+
+    [Fact]
+    public async Task The_worker_check_goes_on_after_a_failure_and_ends_on_shutdown()
+    {
+        _client.Health = _client.Health with { Worker = Worker("fallback") };
+        var delays = new ManualDelay();
+        var viewModel = await PollingAsync(delays);
+
+        _client.UnavailableHealthChecks = 1;
+        await delays.ElapseAsync();
+        Assert.True(viewModel.Health.IsWorkerOff);
+
+        _client.Health = _client.Health with { Worker = Worker("worker") };
+        await delays.ElapseAsync();
+        Assert.False(viewModel.Health.IsWorkerOff);
+
+        await viewModel.ShutdownAsync(TimeSpan.FromMilliseconds(10));
+        await viewModel.WorkerCheckLoop!.WaitAsync(TimeSpan.FromSeconds(5));
+    }
+
+    private static WorkerHealth Worker(string speech) =>
+        new("http://192.168.0.30:8766", speech != "fallback", "0.4.1", new Dictionary<string, string> { ["speech"] = speech });
+
+    private async Task<MainViewModel> PollingAsync(ManualDelay delays)
+    {
+        var viewModel = new MainViewModel(
+            _client, _events, _process, new ImmediateDispatcher(), _localization, _dialogs, _preferences, _clock, _timer, _shell,
+            new FakeFileSaver(), new FakeThemeService(), workerCheckDelay: delays.WaitAsync);
+        await viewModel.InitializeAsync();
+        await SendAsync(viewModel, new ConnectionChangedEvent(true));
+        return viewModel;
+    }
+
+    /// <summary>Waits the test ends by hand.</summary>
+    private sealed class ManualDelay
+    {
+        private TaskCompletionSource _wait = new();
+
+        public List<TimeSpan> Waits { get; } = [];
+
+        public Task WaitAsync(TimeSpan time, CancellationToken cancellationToken)
+        {
+            _wait = new TaskCompletionSource();
+            Waits.Add(time);
+            return _wait.Task.WaitAsync(cancellationToken);
+        }
+
+        /// <summary>End the current wait and return once the loop waits again.</summary>
+        public async Task ElapseAsync()
+        {
+            var before = Waits.Count;
+            _wait.SetResult();
+            for (var i = 0; i < 400 && Waits.Count == before; i++)
+            {
+                await Task.Delay(5);
+            }
+
+            Assert.True(Waits.Count > before, "the loop did not wait again");
+        }
+    }
+
+    [Fact]
     public async Task The_meetings_page_reloads_on_events_follows_the_language_and_deletes_before_closing()
     {
         var started = new DateTimeOffset(_clock.Now.LocalDateTime.Date.AddHours(9)); // today, local time

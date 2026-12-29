@@ -19,6 +19,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>Meter animation rate (~30 fps); see <see cref="RecorderPageViewModel.MeterInterval"/>.</summary>
     public static readonly TimeSpan MeterInterval = RecorderPageViewModel.MeterInterval;
 
+    /// <summary>How often the health is read again while the worker is off (it may come up later).</summary>
+    public static readonly TimeSpan WorkerCheckInterval = TimeSpan.FromSeconds(30);
+
     private readonly IEngineClient _client;
     private readonly IEngineEvents _events;
     private readonly IEngineProcess _process;
@@ -28,6 +31,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly ILocalizationService _localization;
     private readonly IDialogService _dialogs;
     private readonly IUiPreferences _preferences;
+    private readonly Func<TimeSpan, CancellationToken, Task> _workerCheckDelay;
     private readonly CancellationTokenSource _stop = new();
     private bool _ready;
     private bool _reloadOnConnect; // the engine was down: reload its data when it connects (phase 62)
@@ -55,7 +59,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Func<TimeSpan, CancellationToken, Task>? voiceDelay = null,
         IRecorderClient? recorder = null,
         IRecorderEvents? recorderEvents = null,
-        IRecorderProcess? recorderProcess = null)
+        IRecorderProcess? recorderProcess = null,
+        Func<TimeSpan, CancellationToken, Task>? workerCheckDelay = null)
     {
         markers ??= new ProcessingMarkers();
         _client = client;
@@ -63,6 +68,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _process = process;
         _recorderEvents = recorder is null ? null : recorderEvents;
         _recorderProcess = recorder is null ? null : recorderProcess;
+        _workerCheckDelay = workerCheckDelay ?? Task.Delay;
         _dispatcher = dispatcher;
         _dialogs = dialogs;
         _localization = localization;
@@ -187,6 +193,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>The running event loop (null until initialized).</summary>
     public Task? EventLoop { get; private set; }
 
+    /// <summary>The check for a worker that comes up later (null until initialized).</summary>
+    public Task? WorkerCheckLoop { get; private set; }
+
     /// <summary>The recorder's event loop (phase 61; null without a recorder or until initialized).</summary>
     public Task? RecorderEventLoop { get; private set; }
 
@@ -265,6 +274,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public async Task InitializeAsync()
     {
         await StartRecorderAsync(); // first: recording works before the engine is up (phase 61)
+        WorkerCheckLoop = CheckWorkerAsync();
         EngineStatus = EngineStatus.Starting;
         if (await _process.EnsureRunningAsync(_stop.Token) == EngineStartResult.Failed)
         {
@@ -564,6 +574,30 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                     Recorder.HandleRecorder(recorderEvent);
                     HandledEvents++;
                 });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Shutting down.
+        }
+    }
+
+    /// <summary>
+    /// The engine reports a worker that stops (<c>worker_fallback</c>) but not one that comes up, so the
+    /// health is read again while the sidebar says it is off. Only then: a check also asks the language
+    /// model's provider, which can be a service on the internet.
+    /// </summary>
+    private async Task CheckWorkerAsync()
+    {
+        try
+        {
+            while (true)
+            {
+                await _workerCheckDelay(WorkerCheckInterval, _stop.Token);
+                if (IsEngineConnected && Health.IsWorkerOff)
+                {
+                    await Health.LoadAsync(_stop.Token);
+                }
             }
         }
         catch (OperationCanceledException)

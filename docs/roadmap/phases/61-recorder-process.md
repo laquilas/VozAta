@@ -184,3 +184,5 @@ reattach UX (phase 62); options edited during the recording (63); skipped minute
   every `RECORDER_FSYNC_SECONDS` (a power cut loses at most that).
 - 2026-12-27: in the installed app Start is enabled before the engine answers (7 to 8 s after the
   launch). No recording succeeded that day (phase 65 notes), so the other manual checks are open.
+- 2026-12-29: the recorder process stays after the app closes, also when idle. Confirmed by the user:
+  it is ready at the next start, and `vozata-recorder --stop` (used by the installer) ends it.
