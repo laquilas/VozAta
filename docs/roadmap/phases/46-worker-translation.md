@@ -78,4 +78,6 @@ Several workers, load balancing, TLS.
   the next lines locally. Not checked by hand: a real opus-mt translation on a worker (opus-mt
   itself is phase 29's), and the Config switches and sidebar line in the running app (covered by
   view-model tests).
-
+- 2026-12-29: the sidebar kept "This PC (worker off)" when the worker came up after the app. While it
+  says so the app now reads `/health` again every 30 s; not otherwise, because that check also asks
+  the language model's provider. A worker that stops is still reported by `worker_fallback`.
